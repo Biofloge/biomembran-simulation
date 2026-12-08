@@ -1,2114 +1,2564 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Diffusion &amp; Osmose an Biomembranen – Biologie EF</title>
-<style>
-  :root {
-    --bg: #f4f7fa;
-    --surface: #ffffff;
-    --surface-alt: #f8fafc;
-    --border: #cbd5e1;
-    --border-light: #e2e8f0;
-    --text: #0f172a;
-    --text-muted: #475569;
-    --primary: #0f4c5c;
-    --primary-light: #e0f2fe;
-    --accent: #0284c7;
-    --accent-hover: #0369a1;
-    --success: #059669;
-    --success-bg: #d1fae5;
-    --warning: #d97706;
-    --warning-bg: #fef3c7;
-    --danger: #dc2626;
-    --danger-bg: #fee2e2;
-    --radius: 12px;
-    --shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
-  }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Interaktive Simulation: Diffusion und Osmose an Biomembranen (EF Biologie)</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & BASIS-STYLING (Optimiert für iPad Touch & Desktop)
+       ========================================================================== */
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --primary: #0f4c5c;
+      --primary-light: #0e7490;
+      --primary-soft: #e0f2fe;
+      --accent: #0284c7;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --success: #059669;
+      --success-soft: #d1fae5;
+      --warning: #d97706;
+      --warning-soft: #fef3c7;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 7px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.08);
+    }
 
-  * {
-    box-sizing: border-box;
-    -webkit-tap-highlight-color: transparent;
-  }
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-  body {
-    margin: 0;
-    padding: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    background-color: var(--bg);
-    color: var(--text);
-    line-height: 1.45;
-  }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
 
-  /* Header */
-  header {
-    background: linear-gradient(135deg, #0f4c5c 0%, #0e7490 100%);
-    color: #ffffff;
-    padding: 14px 20px;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.12);
-  }
+    /* ==========================================================================
+       KOPFZEILE & NAVIGATION (TABS)
+       ========================================================================== */
+    .app-header {
+      background: linear-gradient(135deg, var(--primary) 0%, #164e63 100%);
+      color: #ffffff;
+      padding: 16px 20px 14px 20px;
+      box-shadow: var(--shadow-md);
+    }
 
-  .header-inner {
-    max-width: 1280px;
-    margin: 0 auto;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-  }
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
 
-  .header-title h1 {
-    margin: 0;
-    font-size: 1.35rem;
-    font-weight: 700;
-    letter-spacing: -0.01em;
-  }
+    .app-title {
+      margin: 0;
+      font-size: clamp(1.15rem, 2.2vw, 1.5rem);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
 
-  .header-title p {
-    margin: 2px 0 0 0;
-    font-size: 0.85rem;
-    opacity: 0.9;
-  }
+    .app-subtitle {
+      margin: 2px 0 0 0;
+      font-size: 0.88rem;
+      color: #bae6fd;
+    }
 
-  .badge-ef {
-    background: rgba(255,255,255,0.18);
-    border: 1px solid rgba(255,255,255,0.35);
-    padding: 4px 10px;
-    border-radius: 999px;
-    font-size: 0.78rem;
-    font-weight: 600;
-    letter-spacing: 0.03em;
-  }
+    .badge-course {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
 
-  /* Navigation Tabs */
-  nav.tabs {
-    max-width: 1280px;
-    margin: 14px auto 0 auto;
-    padding: 0 14px;
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 8px;
-  }
+    .tab-nav-wrapper {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
 
-  @media (max-width: 820px) {
-    nav.tabs {
+    .tab-nav {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 8px 16px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 820px) {
+      .tab-nav {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 460px) {
+      .tab-nav {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-align: center;
+      min-height: 44px;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 76, 92, 0.25);
+    }
+
+    /* ==========================================================================
+       HAUPTLAYOUT (CANVAS LINKS / STEUERUNG RECHTS)
+       ========================================================================== */
+    .main-container {
+      max-width: 1280px;
+      margin: 16px auto 32px auto;
+      padding: 0 16px;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .sim-layout {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .sim-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .canvas-container {
+      width: 100%;
+      position: relative;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      touch-action: manipulation;
+    }
+
+    /* Legende & Live-Metriken unter dem Canvas */
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 18px;
+      margin-top: 12px;
+      padding: 8px 12px;
+      background: var(--bg-subtle);
+      border-radius: var(--radius-sm);
+      border: 1px solid #e2e8f0;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 500;
+    }
+
+    .legend-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .metrics-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .metrics-row-2 {
+      display: grid;
       grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 10px;
     }
-  }
 
-  .tab-btn {
-    background: var(--surface);
-    border: 1.5px solid var(--border);
-    border-radius: var(--radius);
-    padding: 12px 10px;
-    font-size: 0.92rem;
-    font-weight: 600;
-    color: var(--text-muted);
-    cursor: pointer;
-    transition: all 0.18s ease;
-    text-align: center;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
-    min-height: 48px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .tab-btn:hover {
-    border-color: var(--accent);
-    color: var(--primary);
-  }
-
-  .tab-btn.active {
-    background: var(--primary);
-    border-color: var(--primary);
-    color: #ffffff;
-    box-shadow: 0 4px 10px rgba(15, 76, 92, 0.25);
-  }
-
-  /* Main Container */
-  main {
-    max-width: 1280px;
-    margin: 14px auto 28px auto;
-    padding: 0 14px;
-  }
-
-  .tab-panel {
-    display: none;
-  }
-
-  .tab-panel.active {
-    display: block;
-    animation: fadeIn 0.22s ease;
-  }
-
-  @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(4px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  .sim-grid {
-    display: grid;
-    grid-template-columns: 1.45fr 1fr;
-    gap: 16px;
-    align-items: start;
-  }
-
-  @media (max-width: 960px) {
-    .sim-grid {
-      grid-template-columns: 1fr;
+    @media (max-width: 520px) {
+      .metrics-row, .metrics-row-2 {
+        grid-template-columns: 1fr;
+      }
     }
-  }
 
-  .card {
-    background: var(--surface);
-    border: 1px solid var(--border-light);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
-    padding: 16px;
-  }
-
-  .canvas-wrap {
-    position: relative;
-    width: 100%;
-    background: #ffffff;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    overflow: hidden;
-  }
-
-  canvas {
-    display: block;
-    width: 100%;
-    height: auto;
-    touch-action: manipulation;
-  }
-
-  /* Controls */
-  .controls-section h2 {
-    margin: 0 0 12px 0;
-    font-size: 1.1rem;
-    color: var(--primary);
-    border-bottom: 1.5px solid var(--border-light);
-    padding-bottom: 6px;
-  }
-
-  .control-group {
-    margin-bottom: 14px;
-    background: var(--surface-alt);
-    border: 1px solid var(--border-light);
-    border-radius: 10px;
-    padding: 11px 12px;
-  }
-
-  .control-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 0.88rem;
-    font-weight: 600;
-    margin-bottom: 6px;
-    color: var(--text);
-  }
-
-  .val-pill {
-    background: var(--primary-light);
-    color: var(--primary);
-    padding: 2px 9px;
-    border-radius: 999px;
-    font-weight: 700;
-    font-size: 0.84rem;
-  }
-
-  input[type="range"] {
-    -webkit-appearance: none;
-    width: 100%;
-    height: 8px;
-    border-radius: 4px;
-    background: #cbd5e1;
-    outline: none;
-    margin: 6px 0;
-  }
-
-  input[type="range"]::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    background: var(--primary);
-    cursor: pointer;
-    border: 2px solid #ffffff;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.25);
-  }
-
-  input[type="range"]::-moz-range-thumb {
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    background: var(--primary);
-    cursor: pointer;
-    border: 2px solid #ffffff;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.25);
-  }
-
-  /* Buttons & Segmented Controls */
-  .btn-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .btn {
-    flex: 1;
-    min-width: 90px;
-    padding: 10px 12px;
-    border-radius: 8px;
-    border: 1.5px solid var(--border);
-    background: #ffffff;
-    color: var(--text);
-    font-size: 0.88rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.15s ease;
-    min-height: 42px;
-    text-align: center;
-  }
-
-  .btn:hover {
-    border-color: var(--accent);
-    background: #f0f9ff;
-  }
-
-  .btn.active, .btn-primary {
-    background: var(--primary);
-    border-color: var(--primary);
-    color: #ffffff;
-  }
-
-  .btn-primary:hover {
-    background: #0e7490;
-  }
-
-  .btn-accent {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: #ffffff;
-  }
-
-  .btn-accent:hover {
-    background: var(--accent-hover);
-  }
-
-  .btn-danger {
-    background: #fff1f2;
-    border-color: #fda4af;
-    color: #be123c;
-  }
-
-  .btn-grid-2 {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
-
-  /* Live Metrics */
-  .metrics-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-    margin-top: 12px;
-  }
-
-  @media (max-width: 540px) {
-    .metrics-grid {
-      grid-template-columns: 1fr;
+    .metric-card {
+      background: var(--bg-subtle);
+      border: 1px solid #e2e8f0;
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      text-align: center;
     }
-  }
 
-  .metric-box {
-    background: var(--surface-alt);
-    border: 1px solid var(--border-light);
-    border-radius: 8px;
-    padding: 9px 10px;
-    text-align: center;
-  }
+    .metric-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
 
-  .metric-label {
-    font-size: 0.76rem;
-    color: var(--text-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
-    font-weight: 600;
-  }
+    .metric-val {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
 
-  .metric-value {
-    font-size: 1.05rem;
-    font-weight: 700;
-    color: var(--primary);
-    margin-top: 2px;
-  }
+    /* ==========================================================================
+       STEUERELEMENTE & INTERAKTION (TOUCH-FREUNDLICH)
+       ========================================================================== */
+    .controls-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
 
-  /* Bio Explanation & Task Accordion */
-  .bio-box {
-    margin-top: 12px;
-    background: #f0f9ff;
-    border-left: 4px solid var(--accent);
-    border-radius: 0 8px 8px 0;
-    padding: 11px 13px;
-    font-size: 0.9rem;
-    color: #0f172a;
-  }
+    .section-heading {
+      margin: 0 0 4px 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--primary);
+      border-bottom: 1.5px solid #e2e8f0;
+      padding-bottom: 6px;
+    }
 
-  .bio-box strong {
-    color: var(--primary);
-  }
+    .control-box {
+      background: var(--bg-subtle);
+      border: 1px solid #e2e8f0;
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
 
-  .task-toggle {
-    margin-top: 12px;
-    width: 100%;
-    background: #fefce8;
-    border: 1.5px solid #fde047;
-    color: #854d0e;
-    border-radius: 8px;
-    padding: 10px 12px;
-    font-weight: 700;
-    font-size: 0.9rem;
-    cursor: pointer;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
+    .control-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
 
-  .task-content {
-    display: none;
-    background: #fefce8;
-    border: 1.5px solid #fde047;
-    border-top: none;
-    border-radius: 0 0 8px 8px;
-    padding: 11px 13px;
-    font-size: 0.88rem;
-    color: #422006;
-  }
+    .pill-value {
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
 
-  .task-content.open {
-    display: block;
-  }
+    input[type="range"] {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      outline: none;
+      -webkit-appearance: none;
+      margin: 6px 0;
+      cursor: pointer;
+    }
 
-  .task-toggle.open {
-    border-radius: 8px 8px 0 0;
-  }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+      cursor: pointer;
+    }
 
-  .task-content ol {
-    margin: 4px 0 0 0;
-    padding-left: 18px;
-  }
+    input[type="range"]::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+      cursor: pointer;
+    }
 
-  .task-content li + li {
-    margin-top: 5px;
-  }
+    .btn-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
 
-  .legend-bar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    font-size: 0.82rem;
-    color: var(--text-muted);
-    margin-top: 8px;
-    padding: 6px 4px 0 4px;
-  }
+    .btn-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
 
-  .legend-item {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
+    @media (max-width: 480px) {
+      .btn-grid-2, .btn-grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
 
-  .dot {
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    display: inline-block;
-  }
+    .btn {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: var(--text-main);
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      min-height: 42px;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
 
-  .mini-chart-wrap {
-    margin-top: 12px;
-    border: 1px solid var(--border-light);
-    border-radius: 8px;
-    background: #ffffff;
-    padding: 8px;
-  }
+    .btn:hover {
+      border-color: var(--primary-light);
+      background: #f0f9ff;
+    }
 
-  .mini-chart-title {
-    font-size: 0.8rem;
-    font-weight: 700;
-    color: var(--text-muted);
-    margin-bottom: 4px;
-  }
-</style>
+    .btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: #0369a1;
+      border-color: #0369a1;
+    }
+
+    .btn-warning {
+      background: var(--warning);
+      border-color: var(--warning);
+      color: #ffffff;
+    }
+
+    .btn-warning:hover {
+      background: #b45309;
+    }
+
+    /* Erklärungs- und Beobachtungskästen */
+    .explanation-box {
+      background: #f0f9ff;
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 0.9rem;
+      color: #0f172a;
+    }
+
+    .explanation-box strong {
+      color: var(--primary);
+    }
+
+    .task-accordion {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: #ffffff;
+    }
+
+    .task-header {
+      width: 100%;
+      appearance: none;
+      border: none;
+      background: #f1f5f9;
+      padding: 11px 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--primary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      text-align: left;
+      min-height: 44px;
+    }
+
+    .task-body {
+      display: none;
+      padding: 12px 14px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+    }
+
+    .task-body.open {
+      display: block;
+    }
+
+    .task-body ol {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .task-body li + li {
+      margin-top: 6px;
+    }
+
+    .mini-chart-wrap {
+      margin-top: 12px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: var(--radius-md);
+      padding: 8px 10px;
+    }
+
+    .mini-chart-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+    }
+  </style>
 </head>
 <body>
 
-<header>
-  <div class="header-inner">
-    <div class="header-title">
-      <h1>Diffusion &amp; Osmose an Biomembranen</h1>
-      <p>Interaktive Simulationen auf Teilchen- und Zellebene • Biologie (Sekundarstufe II)</p>
+  <!-- KOPFZEILE -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div>
+        <h1 class="app-title">Interaktive Simulation: Diffusion und Osmose an Biomembranen</h1>
+        <p class="app-subtitle">Teilchenmodell • Selektive Permeabilität • U-Rohr-Modell • Tier- &amp; Pflanzenzelle</p>
+      </div>
+      <span class="badge-course">EF Biologie • Gymnasium</span>
     </div>
-    <span class="badge-ef">Einführungsphase (EF)</span>
+  </header>
+
+  <!-- NAVIGATION (4 EXPERIMENT-TABS) -->
+  <div class="tab-nav-wrapper">
+    <nav class="tab-nav" aria-label="Experiment-Auswahl">
+      <button class="tab-btn active" data-tab="tab1">1. Diffusion (Teilchenmodell)</button>
+      <button class="tab-btn" data-tab="tab2">2. Selektive Permeabilität</button>
+      <button class="tab-btn" data-tab="tab3">3. Osmose (U-Rohr-Modell)</button>
+      <button class="tab-btn" data-tab="tab4">4. Osmose an Zellen</button>
+    </nav>
   </div>
-</header>
 
-<nav class="tabs" role="tablist">
-  <button class="tab-btn active" data-tab="tab1">1. Freie Diffusion</button>
-  <button class="tab-btn" data-tab="tab2">2. Selektive Permeabilität</button>
-  <button class="tab-btn" data-tab="tab3">3. Osmose am U-Rohr</button>
-  <button class="tab-btn" data-tab="tab4">4. Osmose an Zellen</button>
-</nav>
+  <main class="main-container">
 
-<main>
-  <!-- ==================== TAB 1: FREIE DIFFUSION ==================== -->
-  <section id="tab1" class="tab-panel active">
-    <div class="sim-grid">
-      <div class="card">
-        <div class="canvas-wrap">
-          <canvas id="canvas1" width="720" height="400"></canvas>
-        </div>
-        <div class="legend-bar">
-          <div class="legend-item"><span class="dot" style="background:#0284c7;"></span> Gelöste Farbstoffteilchen (Brownsche Molekularbewegung)</div>
-          <div class="legend-item"><span class="dot" style="background:#f59e0b; border-radius:2px;"></span> Netto-Teilchenfluss</div>
-        </div>
-        <div class="metrics-grid">
-          <div class="metric-box">
-            <div class="metric-label">Kammer Links</div>
-            <div class="metric-value" id="t1-left-pct">100 % (50)</div>
+    <!-- ========================================================================
+         TAB 1: DIFFUSION (TEILCHENMODELL)
+         ======================================================================== -->
+    <section id="tab1" class="tab-panel active">
+      <div class="sim-layout">
+        <div class="card">
+          <div class="canvas-container">
+            <canvas id="canvas1" width="760" height="400"></canvas>
           </div>
-          <div class="metric-box">
-            <div class="metric-label">Zustand</div>
-            <div class="metric-value" id="t1-state" style="font-size:0.92rem;">Konzentrationsgradient</div>
+
+          <div class="legend-row">
+            <span class="legend-item"><span class="legend-dot" style="background:#ef4444;"></span> Gelöste Teilchen (z. B. Zucker / Farbstoff)</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#38bdf8;"></span> Wassermoleküle (Lösungsmittel)</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#475569; border-radius:2px;"></span> Undurchlässige Trennwand</span>
           </div>
-          <div class="metric-box">
-            <div class="metric-label">Kammer Rechts</div>
-            <div class="metric-value" id="t1-right-pct">0 % (0)</div>
+
+          <div class="metrics-row">
+            <div class="metric-card">
+              <div class="metric-title">Konzentration Links</div>
+              <div class="metric-val" id="t1-left-pct">80 %</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-title">Zustand / Gradient</div>
+              <div class="metric-val" id="t1-status" style="font-size:0.92rem;">Trennwand aktiv</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-title">Konzentration Rechts</div>
+              <div class="metric-val" id="t1-right-pct">20 %</div>
+            </div>
+          </div>
+
+          <div class="mini-chart-wrap">
+            <div class="mini-chart-title">
+              <span>Echtzeit-Verlauf des Konzentrationsausgleichs</span>
+              <span><span style="color:#dc2626;">● Links</span> &nbsp; <span style="color:#0284c7;">● Rechts</span></span>
+            </div>
+            <canvas id="chart1" width="720" height="115"></canvas>
           </div>
         </div>
-        <div class="mini-chart-wrap">
-          <div class="mini-chart-title">Konzentrationsverlauf über die Zeit (Links = dunkelblau, Rechts = türkis)</div>
-          <canvas id="chart1" width="680" height="105"></canvas>
+
+        <div class="card controls-stack">
+          <h2 class="section-heading">Parameter &amp; Steuerung</h2>
+
+          <div class="control-box">
+            <div class="control-label-row">
+              <span>1. Trennwand zwischen den Kammern</span>
+            </div>
+            <div class="btn-grid-2">
+              <button class="btn btn-primary" id="t1-wall-btn">Trennwand entfernen</button>
+              <button class="btn" id="t1-pause-btn">Pause</button>
+            </div>
+          </div>
+
+          <div class="control-box">
+            <div class="control-label-row">
+              <span>2. Anfangskonzentration Links</span>
+              <span class="pill-value" id="t1-init-left-val">80 %</span>
+            </div>
+            <input type="range" id="t1-init-left" min="0" max="100" step="10" value="80" />
+
+            <div class="control-label-row" style="margin-top:8px;">
+              <span>Anfangskonzentration Rechts</span>
+              <span class="pill-value" id="t1-init-right-val">20 %</span>
+            </div>
+            <input type="range" id="t1-init-right" min="0" max="100" step="10" value="20" />
+          </div>
+
+          <div class="control-box">
+            <div class="control-label-row">
+              <span>3. Temperatur (Brownsche Bewegung)</span>
+              <span class="pill-value" id="t1-temp-val">20 °C</span>
+            </div>
+            <input type="range" id="t1-temp" min="5" max="45" step="5" value="20" />
+
+            <div class="control-label-row" style="margin-top:10px;">
+              <span>4. Teilchengröße (gelöster Stoff)</span>
+            </div>
+            <div class="btn-grid-2">
+              <button class="btn active" id="t1-size-small">Klein (schnell)</button>
+              <button class="btn" id="t1-size-large">Groß (träge / langsam)</button>
+            </div>
+          </div>
+
+          <button class="btn" id="t1-reset-btn">Experiment zurücksetzen</button>
+
+          <div class="explanation-box" id="t1-explanation">
+            <strong>Teilchenmodell der Diffusion:</strong> Alle Teilchen bewegen sich aufgrund ihrer Wärmeenergie ständig ungerichtet (<em>Brownsche Molekularbewegung</em>). Nach dem Entfernen der Trennwand kommt es entlang des <strong>Konzentrationsgradienten</strong> zu einem Netto-Teilchenstrom zur Seite niedrigerer Konzentration, bis ein <strong>dynamisches Gleichgewicht</strong> erreicht ist.
+          </div>
+
+          <div class="task-accordion">
+            <button class="task-header" data-acc="acc1">
+              <span>Arbeitsauftrag für Schülerinnen und Schüler (EF)</span>
+              <span>▼</span>
+            </button>
+            <div class="task-body" id="acc1">
+              <ol>
+                <li>Stellen Sie links <strong>100 %</strong> und rechts <strong>0 %</strong> ein, entfernen Sie die Trennwand und beobachten Sie das Liniendiagramm. Warum bewegen sich auch nach Erreichen des 50-%-Gleichgewichts noch Teilchen durch die Mitte?</li>
+                <li>Vergleichen Sie die Zeit bis zum Konzentrationsausgleich bei <strong>10 °C</strong> und <strong>45 °C</strong> sowie bei <strong>kleinen</strong> gegenüber <strong>großen</strong> Teilchen.</li>
+              </ol>
+            </div>
+          </div>
         </div>
       </div>
+    </section>
 
-      <div class="card controls-section">
-        <h2>Versuchsparameter &amp; Steuerung</h2>
-
-        <div class="control-group">
-          <div class="control-header">
-            <span>Trennwand-Status</span>
+    <!-- ========================================================================
+         TAB 2: SELEKTIVE PERMEABILITÄT (BIOMEMBRAN)
+         ======================================================================== -->
+    <section id="tab2" class="tab-panel">
+      <div class="sim-layout">
+        <div class="card">
+          <div class="canvas-container">
+            <canvas id="canvas2" width="760" height="440"></canvas>
           </div>
+
+          <div class="legend-row">
+            <span class="legend-item"><span class="legend-dot" style="background:#0284c7;"></span> Hydrophile Köpfe</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#eab308;"></span> Hydrophobe Fettsäuren</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#d97706; border-radius:3px;"></span> Integrales Transportprotein</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#10b981;"></span> Passage durch Lipidschicht</span>
+          </div>
+
+          <div class="metrics-row">
+            <div class="metric-card">
+              <div class="metric-title">Außenraum (Oben)</div>
+              <div class="metric-val" id="t2-top-count">41 Teilchen</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-title">Relative Permeabilität</div>
+              <div class="metric-val" id="t2-perm" style="font-size:0.9rem;">100 % (ungehindert)</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-title">Cytoplasma (Unten)</div>
+              <div class="metric-val" id="t2-bot-count">5 Teilchen</div>
+            </div>
+          </div>
+
+          <div class="metrics-row-2">
+            <div class="metric-card">
+              <div class="metric-title">Einfache Diffusion (durch Lipidschicht)</div>
+              <div class="metric-val" id="t2-simple-count" style="color:#059669;">0 Durchtritte</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-title">Erleichterte Diffusion (durch Kanalproteine)</div>
+              <div class="metric-val" id="t2-fac-count" style="color:#0284c7;">0 Durchtritte</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card controls-stack">
+          <h2 class="section-heading">Membranaufbau &amp; Teilchenart</h2>
+
+          <div class="control-box">
+            <div class="control-label-row">
+              <span>1. Teilchenart auswählen</span>
+            </div>
+            <div class="btn-grid-2">
+              <button class="btn active" data-mol="o2">Sauerstoff / CO₂ (unpolar)</button>
+              <button class="btn" data-mol="h2o">Wasser H₂O (klein, Dipol)</button>
+              <button class="btn" data-mol="glucose">Glucose (groß, polar)</button>
+              <button class="btn" data-mol="na">Ionen Na⁺ / Cl⁻ (geladen)</button>
+            </div>
+          </div>
+
+          <div class="control-box">
+            <div class="control-label-row">
+              <span>2. Anzahl Transportproteine</span>
+              <span class="pill-value" id="t2-chan-val">0 Kanäle (reine Lipidschicht)</span>
+            </div>
+            <input type="range" id="t2-chan" min="0" max="4" step="1" value="0" />
+          </div>
+
+          <div class="control-box">
+            <div class="control-label-row">
+              <span>3. Startgradient (Außen / Innen)</span>
+              <span class="pill-value" id="t2-grad-val">90 % oben / 10 % unten</span>
+            </div>
+            <input type="range" id="t2-grad" min="50" max="100" step="10" value="90" />
+
+            <div class="control-label-row" style="margin-top:8px;">
+              <span>4. Temperatur</span>
+              <span class="pill-value" id="t2-temp-val">20 °C</span>
+            </div>
+            <input type="range" id="t2-temp" min="5" max="45" step="5" value="20" />
+          </div>
+
           <div class="btn-grid-2">
-            <button class="btn active" id="t1-wall-closed">Geschlossen (undurchlässig)</button>
-            <button class="btn" id="t1-wall-open">Geöffnet (vollpermeabel)</button>
+            <button class="btn" id="t2-pause-btn">Pause</button>
+            <button class="btn btn-primary" id="t2-reset-btn">Teilchen neu starten</button>
           </div>
-        </div>
 
-        <div class="control-group">
-          <div class="control-header">
-            <span>Start-Teilchenzahl Links</span>
-            <span class="val-pill" id="t1-left-val">50 Teilchen</span>
+          <div class="explanation-box" id="t2-explanation">
+            <strong>Sauerstoff (O₂) / CO₂:</strong> Kleine, unpolare Moleküle. Sie gleiten ohne Transportproteine direkt zwischen den hydrophoben Fettsäureschwänzen hindurch (<strong>100 % einfache Diffusion</strong>).
           </div>
-          <input type="range" id="t1-left-slider" min="0" max="80" value="50">
 
-          <div class="control-header" style="margin-top:8px;">
-            <span>Start-Teilchenzahl Rechts</span>
-            <span class="val-pill" id="t1-right-val">0 Teilchen</span>
-          </div>
-          <input type="range" id="t1-right-slider" min="0" max="80" value="0">
-        </div>
-
-        <div class="control-group">
-          <div class="control-header">
-            <span>Temperatur (thermische Eigenbewegung)</span>
-            <span class="val-pill" id="t1-temp-val">20 °C</span>
-          </div>
-          <input type="range" id="t1-temp-slider" min="5" max="60" value="20">
-        </div>
-
-        <div class="btn-row">
-          <button class="btn btn-primary" id="t1-play-btn">Pause</button>
-          <button class="btn" id="t1-reset-btn">Zurücksetzen</button>
-        </div>
-
-        <div class="bio-box" id="t1-bio-text">
-          <strong>Teilchenebene:</strong> Alle Teilchen bewegen sich aufgrund ihrer Wärmeenergie ständig ungerichtet (<em>Brownsche Molekularbewegung</em>). Öffnen Sie die Trennwand, um den Konzentrationsausgleich zu beobachten.
-        </div>
-
-        <button class="task-toggle" id="t1-task-toggle">
-          <span>Beobachtungs- &amp; Erklärungsauftrag (EF)</span>
-          <span>▼</span>
-        </button>
-        <div class="task-content" id="t1-task-content">
-          <ol>
-            <li>Stellen Sie links 60 und rechts 0 Teilchen ein und öffnen Sie die Trennwand. Beschreiben Sie den Verlauf der Kurven im Diagramm bis zum Erreichen des Plateaus.</li>
-            <li>Erklären Sie, warum sich im <strong>dynamischen Gleichgewicht</strong> (ca. 50 % : 50 %) weiterhin einzelne Teilchen durch die Öffnung bewegen, obwohl kein Netto-Fluss mehr stattfindet.</li>
-            <li>Untersuchen Sie den Einfluss der <strong>Temperatur</strong> (10 °C vs. 55 °C) auf die Geschwindigkeit des Konzentrationsausgleichs und begründen Sie Ihre Beobachtung auf Teilchenebene.</li>
-          </ol>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== TAB 2: SELEKTIVE PERMEABILITÄT ==================== -->
-  <section id="tab2" class="tab-panel">
-    <div class="sim-grid">
-      <div class="card">
-        <div class="canvas-wrap">
-          <canvas id="canvas2" width="720" height="430"></canvas>
-        </div>
-        <div class="legend-bar">
-          <div class="legend-item"><span class="dot" style="background:#0284c7;"></span> Hydrophile Köpfe</div>
-          <div class="legend-item"><span class="dot" style="background:#eab308;"></span> Hydrophobe Fettsäuren</div>
-          <div class="legend-item"><span class="dot" style="background:#d97706; border-radius:3px;"></span> Integrales Kanalprotein</div>
-        </div>
-        <div class="metrics-grid">
-          <div class="metric-box">
-            <div class="metric-label">Außenraum (oben)</div>
-            <div class="metric-value" id="t2-top-count">36 Teilchen</div>
-          </div>
-          <div class="metric-box">
-            <div class="metric-label">Durchtrittsrate</div>
-            <div class="metric-value" id="t2-rate">0,0 / s</div>
-          </div>
-          <div class="metric-box">
-            <div class="metric-label">Cytoplasma (unten)</div>
-            <div class="metric-value" id="t2-bot-count">4 Teilchen</div>
+          <div class="task-accordion">
+            <button class="task-header" data-acc="acc2">
+              <span>Arbeitsauftrag für Schülerinnen und Schüler (EF)</span>
+              <span>▼</span>
+            </button>
+            <div class="task-body" id="acc2">
+              <ol>
+                <li>Untersuchen Sie alle vier Teilchenarten bei <strong>0 Transportproteinen</strong>. Vergleichen Sie die Zähler für <em>einfache Diffusion</em> und begründen Sie die Unterschiede mit den chemischen Eigenschaften der Teilchen.</li>
+                <li>Erhöhen Sie bei <strong>Wasser (H₂O)</strong> die Anzahl der Aquaporine auf 4 und erklären Sie den Vorteil für lebende Zellen.</li>
+              </ol>
+            </div>
           </div>
         </div>
       </div>
+    </section>
 
-      <div class="card controls-section">
-        <h2>Stoffauswahl &amp; Membranaufbau</h2>
+    <!-- ========================================================================
+         TAB 3: OSMOSE (U-ROHR-MODELL)
+         ======================================================================== -->
+    <section id="tab3" class="tab-panel">
+      <div class="sim-layout">
+        <div class="card">
+          <div class="canvas-container">
+            <canvas id="canvas3" width="760" height="440"></canvas>
+          </div>
 
-        <div class="control-group">
-          <div class="control-header"><span>1. Teilchenart wählen</span></div>
+          <div class="legend-row">
+            <span class="legend-item"><span class="legend-dot" style="background:#ef4444;"></span> Gelöste Teilchen (für Membran undurchlässig)</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#0284c7;"></span> Wassermoleküle (passieren Membran)</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#0f4c5c; border-radius:2px;"></span> Selektiv permeable Membran</span>
+          </div>
+
+          <div class="metrics-row">
+            <div class="metric-card">
+              <div class="metric-title">Linker Schenkel</div>
+              <div class="metric-val" id="t3-left-label">Hypotonisch (10 %)</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-title">Spiegeldifferenz (Δh)</div>
+              <div class="metric-val" id="t3-diff-val">0,0 cm</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-title">Rechter Schenkel</div>
+              <div class="metric-val" id="t3-right-label">Hypertonisch (70 %)</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card controls-stack">
+          <h2 class="section-heading">Konzentrationen im U-Rohr</h2>
+
+          <div class="control-box">
+            <div class="control-label-row">
+              <span>1. Gelöste Teilchen Links</span>
+              <span class="pill-value" id="t3-left-val">10 %</span>
+            </div>
+            <input type="range" id="t3-left" min="0" max="100" step="10" value="10" />
+
+            <div class="control-label-row" style="margin-top:10px;">
+              <span>2. Gelöste Teilchen Rechts</span>
+              <span class="pill-value" id="t3-right-val">70 %</span>
+            </div>
+            <input type="range" id="t3-right" min="0" max="100" step="10" value="70" />
+          </div>
+
+          <div class="control-box">
+            <div class="control-label-row">
+              <span>3. Temperatur (Diffusionsgeschwindigkeit)</span>
+              <span class="pill-value" id="t3-temp-val">20 °C</span>
+            </div>
+            <input type="range" id="t3-temp" min="5" max="45" step="5" value="20" />
+          </div>
+
           <div class="btn-grid-2">
-            <button class="btn active" data-mol="o2">Sauerstoff (O₂)</button>
-            <button class="btn" data-mol="h2o">Wasser (H₂O)</button>
-            <button class="btn" data-mol="glucose">Glucose (C₆H₁₂O₆)</button>
-            <button class="btn" data-mol="na">Natrium-Ion (Na⁺)</button>
+            <button class="btn" id="t3-pause-btn">Pause</button>
+            <button class="btn btn-primary" id="t3-reset-btn">U-Rohr ausgleichen / Reset</button>
+          </div>
+
+          <div class="explanation-box" id="t3-explanation">
+            <strong>Osmose am U-Rohr:</strong> Da die roten gelösten Teilchen die Membran nicht passieren können, diffundieren netto mehr <strong>Wassermoleküle</strong> von der Seite mit niedrigerer Teilchenkonzentration (<em>hypotonisch</em> = mehr freies Wasser) zur Seite mit höherer Teilchenkonzentration (<em>hypertonisch</em>). Dadurch steigt dort der Flüssigkeitsspiegel an.
+          </div>
+
+          <div class="task-accordion">
+            <button class="task-header" data-acc="acc3">
+              <span>Arbeitsauftrag für Schülerinnen und Schüler (EF)</span>
+              <span>▼</span>
+            </button>
+            <div class="task-body" id="acc3">
+              <ol>
+                <li>Erklären Sie auf Teilchenebene, warum der Flüssigkeitsspiegel auf der hypertonischen Seite ansteigt, obwohl sich die Konzentrationen der gelösten Teilchen nicht vollständig angleichen können.</li>
+                <li>Warum kommt der Anstieg der Wassersäule irgendwann zum Stillstand, obwohl rechts immer noch mehr rote Teilchen vorhanden sind? (Stichwort: hydrostatischer Gegendruck).</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         TAB 4: OSMOSE AN ZELLEN (TIER- VS. PFLANZENZELLE)
+         ======================================================================== -->
+    <section id="tab4" class="tab-panel">
+      <div class="sim-layout">
+        <div class="card">
+          <div class="canvas-container">
+            <canvas id="canvas4" width="760" height="440"></canvas>
+          </div>
+
+          <div class="legend-row" id="t4-legend">
+            <span class="legend-item"><span class="legend-dot" style="background:#dc2626;"></span> Tierische Zelle (Erythrozyt, innen 0,9 %)</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#0284c7;"></span> Wassermoleküle (H₂O)</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#f97316;"></span> Gelöste Teilchen (Salz / Zucker)</span>
+          </div>
+
+          <div class="metrics-row">
+            <div class="metric-card">
+              <div class="metric-title">Außenmedium</div>
+              <div class="metric-val" id="t4-env-label">Isotonisch (0,9 %)</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-title">Relatives Zellvolumen</div>
+              <div class="metric-val" id="t4-vol-val">100 %</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-title">Zellzustand</div>
+              <div class="metric-val" id="t4-state-val" style="font-size:0.9rem;">Normalform</div>
+            </div>
           </div>
         </div>
 
-        <div class="control-group">
-          <div class="control-header"><span>2. Integrale Kanalproteine</span></div>
+        <div class="card controls-stack">
+          <h2 class="section-heading">Zelltyp &amp; Außenkonzentration</h2>
+
+          <div class="control-box">
+            <div class="control-label-row">
+              <span>1. Zelltyp wählen (Innenkonzentration ≈ 0,9 %)</span>
+            </div>
+            <div class="btn-grid-2">
+              <button class="btn active" id="t4-cell-animal">Tierische Zelle (Erythrozyt)</button>
+              <button class="btn" id="t4-cell-plant">Pflanzenzelle (rote Zwiebel)</button>
+            </div>
+          </div>
+
+          <div class="control-box">
+            <div class="control-label-row">
+              <span>2. Außenkonzentration (NaCl / Saccharose)</span>
+              <span class="pill-value" id="t4-conc-val">0,9 % (isotonisch)</span>
+            </div>
+            <input type="range" id="t4-conc" min="0.0" max="3.5" step="0.1" value="0.9" />
+
+            <div class="btn-grid-3" style="margin-top:8px;">
+              <button class="btn" id="t4-preset-hypo">Hypotonisch (0 %)</button>
+              <button class="btn active" id="t4-preset-iso">Isotonisch (0,9 %)</button>
+              <button class="btn" id="t4-preset-hyper">Hypertonisch (3,0 %)</button>
+            </div>
+          </div>
+
+          <div class="control-box">
+            <div class="control-label-row">
+              <span>3. Temperatur / Brownsche Bewegung</span>
+              <span class="pill-value" id="t4-temp-val">20 °C</span>
+            </div>
+            <input type="range" id="t4-temp" min="5" max="45" step="5" value="20" />
+          </div>
+
           <div class="btn-grid-2">
-            <button class="btn active" id="t2-chan-off">Aus (reine Lipidschicht)</button>
-            <button class="btn" id="t2-chan-on">Ein (mit Kanalproteinen)</button>
+            <button class="btn" id="t4-pause-btn">Pause</button>
+            <button class="btn btn-primary" id="t4-reset-btn">Zelle zurücksetzen (0,9 %)</button>
           </div>
-        </div>
 
-        <div class="control-group">
-          <div class="control-header">
-            <span>Startkonzentration Außenraum</span>
-            <span class="val-pill" id="t2-conc-val">90 % oben / 10 % unten</span>
+          <div class="explanation-box" id="t4-explanation">
+            <strong>Isotonisches Gleichgewicht (0,9 %):</strong> Die Konzentration gelöster Teilchen ist im Außenmedium und im Zellinneren gleich groß. Es diffundieren pro Zeiteinheit gleich viele Wassermoleküle in die Zelle hinein wie hinaus – das Zellvolumen bleibt konstant.
           </div>
-          <input type="range" id="t2-conc-slider" min="50" max="100" step="10" value="90">
-        </div>
 
-        <div class="btn-row">
-          <button class="btn btn-primary" id="t2-reset-btn">Teilchen neu starten</button>
-        </div>
-
-        <div class="bio-box" id="t2-bio-text">
-          <strong>Sauerstoff (O₂):</strong> Sehr kleines, <em>unpolares</em> (ungeladenes) Molekül. Es wird vom hydrophoben Membraninneren nicht abgestoßen und diffundiert ungehindert durch <strong>einfache Diffusion</strong> direkt durch die Lipiddoppelschicht.
-        </div>
-
-        <button class="task-toggle" id="t2-task-toggle">
-          <span>Beobachtungs- &amp; Erklärungsauftrag (EF)</span>
-          <span>▼</span>
-        </button>
-        <div class="task-content" id="t2-task-content">
-          <ol>
-            <li>Testen Sie alle vier Teilchenarten zunächst bei <strong>ausgeschalteten Kanalproteinen</strong>. Begründen Sie, warum O₂ und (sehr langsam) H₂O die reine Lipiddoppelschicht passieren können, Glucose und Na⁺-Ionen jedoch vollständig abgewiesen werden.</li>
-            <li>Schalten Sie nun die <strong>Kanalproteine ein</strong> und vergleichen Sie den Wassertransport mit und ohne Aquaporine.</li>
-            <li>Grenzen Sie die Begriffe <em>einfache Diffusion</em> und <em>erleichterte Diffusion</em> anhand Ihrer Beobachtungen voneinander ab.</li>
-          </ol>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== TAB 3: OSMOSE AM U-ROHR ==================== -->
-  <section id="tab3" class="tab-panel">
-    <div class="sim-grid">
-      <div class="card">
-        <div class="canvas-wrap">
-          <canvas id="canvas3" width="720" height="430"></canvas>
-        </div>
-        <div class="legend-bar">
-          <div class="legend-item"><span class="dot" style="background:#38bdf8;"></span> Freies Wassermolekül (H₂O)</div>
-          <div class="legend-item"><span class="dot" style="background:#ef4444;"></span> Gelöstes Teilchen mit gebundener Hydrathülle</div>
-          <div class="legend-item"><span class="dot" style="background:#64748b; border-radius:2px;"></span> Selektiv permeable Membran</div>
-        </div>
-        <div class="metrics-grid">
-          <div class="metric-box">
-            <div class="metric-label">Tonizität (Rechts vs. Links)</div>
-            <div class="metric-value" id="t3-tonicity" style="font-size:0.9rem;">Rechts hypertonisch</div>
-          </div>
-          <div class="metric-box">
-            <div class="metric-label">Pegeldifferenz (Δh)</div>
-            <div class="metric-value" id="t3-level-diff">0,0 mm</div>
-          </div>
-          <div class="metric-box">
-            <div class="metric-label">Netto-Wasserfluss</div>
-            <div class="metric-value" id="t3-flow" style="font-size:0.9rem;">Links → Rechts</div>
+          <div class="task-accordion">
+            <button class="task-header" data-acc="acc4">
+              <span>Arbeitsauftrag für Schülerinnen und Schüler (EF)</span>
+              <span>▼</span>
+            </button>
+            <div class="task-body" id="acc4">
+              <ol>
+                <li>Überführen Sie sowohl die <strong>tierische Zelle</strong> als auch die <strong>Pflanzenzelle</strong> in destilliertes Wasser (<strong>0,0 %</strong>). Begründen Sie das unterschiedliche Ergebnis mithilfe des Zellaufbaus.</li>
+                <li>Setzen Sie die Pflanzenzelle zunächst in eine <strong>hypertonische Lösung (3,0 %)</strong> und schieben Sie den Regler anschließend wieder auf <strong>0,0 %</strong>. Beschreiben Sie <em>Plasmolyse</em> und <em>Deplasmolyse</em> fachsprachlich.</li>
+              </ol>
+            </div>
           </div>
         </div>
       </div>
+    </section>
 
-      <div class="card controls-section">
-        <h2>Konzentrationen im U-Rohr</h2>
+  </main>
 
-        <div class="control-group">
-          <div class="control-header">
-            <span>Linker Schenkel (gelöste Teilchen)</span>
-            <span class="val-pill" id="t3-left-val">1 %</span>
-          </div>
-          <input type="range" id="t3-left-slider" min="0" max="8" step="1" value="1">
+  <script>
+    "use strict";
 
-          <div class="control-header" style="margin-top:10px;">
-            <span>Rechter Schenkel (gelöste Teilchen)</span>
-            <span class="val-pill" id="t3-right-val">5 %</span>
-          </div>
-          <input type="range" id="t3-right-slider" min="0" max="8" step="1" value="5">
-        </div>
+    /* ==========================================================================
+       HILFSFUNKTIONEN & TAB-NAVIGATION
+       ========================================================================== */
+    let activeTab = "tab1";
 
-        <div class="btn-row">
-          <button class="btn btn-primary" id="t3-play-btn">Start</button>
-          <button class="btn" id="t3-reset-btn">Zurücksetzen</button>
-        </div>
+    // Polyfill für roundRect in älteren Browsern
+    if (!CanvasRenderingContext2D.prototype.roundRect) {
+      CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+        if (w < 2 * r) r = w / 2;
+        if (h < 2 * r) r = h / 2;
+        this.beginPath();
+        this.moveTo(x + r, y);
+        this.arcTo(x + w, y, x + w, y + h, r);
+        this.arcTo(x + w, y + h, x, y + h, r);
+        this.arcTo(x, y + h, x, y, r);
+        this.arcTo(x, y, x + w, y, r);
+        this.closePath();
+        return this;
+      };
+    }
 
-        <div class="bio-box" id="t3-bio-text">
-          <strong>Erklärung über Hydrathüllen:</strong> Die roten gelösten Teilchen (z. B. Saccharose) sind zu groß für die Poren der selektiv permeablen Membran. Sie binden Wassermoleküle in festen <em>Hydrathüllen</em>. Dadurch gibt es auf der höher konzentrierten Seite weniger „freie“ Wassermoleküle – Wasser diffundiert netto dorthin (<strong>Osmose</strong>).
-        </div>
-
-        <button class="task-toggle" id="t3-task-toggle">
-          <span>Beobachtungs- &amp; Erklärungsauftrag (EF)</span>
-          <span>▼</span>
-        </button>
-        <div class="task-content" id="t3-task-content">
-          <ol>
-            <li>Stellen Sie links <strong>1 %</strong> und rechts <strong>6 %</strong> ein und starten Sie die Simulation. Erklären Sie mithilfe der <em>Hydrathüllen</em> und der Konzentration „freier“ Wassermoleküle, warum der Flüssigkeitsspiegel rechts ansteigt.</li>
-            <li>Begründen Sie, warum der Pegelanstieg irgendwann zum Stillstand kommt, obwohl rechts weiterhin eine höhere Teilchenkonzentration vorliegt (Stichwort: <em>hydrostatischer Gegendruck / osmotischer Druck</em>).</li>
-          </ol>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== TAB 4: OSMOSE AN ZELLEN ==================== -->
-  <section id="tab4" class="tab-panel">
-    <div class="sim-grid">
-      <div class="card">
-        <div class="canvas-wrap">
-          <canvas id="canvas4" width="720" height="430"></canvas>
-        </div>
-        <div class="legend-bar">
-          <div class="legend-item"><span class="dot" style="background:#38bdf8;"></span> Wassermoleküle (H₂O)</div>
-          <div class="legend-item"><span class="dot" style="background:#f43f5e;"></span> Gelöste Teilchen (z. B. NaCl / Saccharose)</div>
-          <div class="legend-item"><span class="dot" style="background:#16a34a;"></span> Chloroplasten / Zellwand (Pflanze)</div>
-        </div>
-        <div class="metrics-grid">
-          <div class="metric-box">
-            <div class="metric-label">Relatives Zellvolumen</div>
-            <div class="metric-value" id="t4-vol">100 %</div>
-          </div>
-          <div class="metric-box">
-            <div class="metric-label">Zellzustand</div>
-            <div class="metric-value" id="t4-state" style="font-size:0.88rem;">Isotonisch (normal)</div>
-          </div>
-          <div class="metric-box">
-            <div class="metric-label">Wanddruck (Turgor)</div>
-            <div class="metric-value" id="t4-turgor" style="font-size:0.88rem;">Keiner (tierische Zelle)</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="card controls-section">
-        <h2>Zelltyp &amp; Außenmedium wählen</h2>
-
-        <div class="control-group">
-          <div class="control-header"><span>1. Zelltyp</span></div>
-          <div class="btn-grid-2">
-            <button class="btn active" id="t4-type-animal">Tierische Zelle (Erythrocyt)</button>
-            <button class="btn" id="t4-type-plant">Pflanzenzelle (Zwiebel / Wasserpest)</button>
-          </div>
-        </div>
-
-        <div class="control-group">
-          <div class="control-header">
-            <span>2. Außenkonzentration (Zellinneres = 0,9 %)</span>
-            <span class="val-pill" id="t4-conc-val">0,9 % (isotonisch)</span>
-          </div>
-          <input type="range" id="t4-conc-slider" min="0.0" max="3.0" step="0.1" value="0.9">
-
-          <div class="btn-row" style="margin-top:8px;">
-            <button class="btn" id="t4-preset-hypo">Hypotonisch (0,0 %)</button>
-            <button class="btn active" id="t4-preset-iso">Isotonisch (0,9 %)</button>
-            <button class="btn" id="t4-preset-hyper">Hypertonisch (2,5 %)</button>
-          </div>
-        </div>
-
-        <div class="btn-row">
-          <button class="btn btn-primary" id="t4-reset-btn">Zelle zurücksetzen</button>
-        </div>
-
-        <div class="bio-box" id="t4-bio-text">
-          <strong>Isotonisches Medium (0,9 %):</strong> Die Konzentration gelöster Teilchen ist im Außenraum und im Cytoplasma gleich groß. Es strömen pro Zeiteinheit gleich viele Wassermoleküle ein wie aus – das Zellvolumen bleibt konstant bei 100 %.
-        </div>
-
-        <button class="task-toggle" id="t4-task-toggle">
-          <span>Beobachtungs- &amp; Erklärungsauftrag (EF)</span>
-          <span>▼</span>
-        </button>
-        <div class="task-content" id="t4-task-content">
-          <ol>
-            <li>Überführen Sie die <strong>tierische Zelle</strong> in destilliertes Wasser (0,0 %, hypotonisch) und vergleichen Sie das Ergebnis mit der <strong>Pflanzenzelle</strong> im gleichen Medium. Erklären Sie den Unterschied mithilfe der Begriffe <em>Zellwand</em>, <em>Turgor</em> und <em>Lyse</em>.</li>
-            <li>Setzen Sie die Pflanzenzelle zunächst in eine <strong>hypertonische</strong> Lösung (2,5 %) und wechseln Sie anschließend zurück auf <strong>hypotonisch</strong> (0,0 %). Beschreiben und erklären Sie die Vorgänge <em>Plasmolyse</em> und <em>Deplasmolyse</em>.</li>
-          </ol>
-        </div>
-      </div>
-    </div>
-  </section>
-</main>
-
-<script>
-(function() {
-  "use strict";
-
-  // ==================== NAVIGATION & ACCORDIONS ====================
-  let activeTab = "tab1";
-  const tabBtns = document.querySelectorAll(".tab-btn");
-  const tabPanels = document.querySelectorAll(".tab-panel");
-
-  tabBtns.forEach(btn => {
-    btn.addEventListener("click", () => {
-      activeTab = btn.dataset.tab;
-      tabBtns.forEach(b => b.classList.toggle("active", b === btn));
-      tabPanels.forEach(p => p.classList.toggle("active", p.id === activeTab));
-    });
-  });
-
-  document.querySelectorAll(".task-toggle").forEach(toggle => {
-    toggle.addEventListener("click", () => {
-      const content = toggle.nextElementSibling;
-      const isOpen = content.classList.toggle("open");
-      toggle.classList.toggle("open", isOpen);
-      toggle.lastElementChild.textContent = isOpen ? "▲" : "▼";
-    });
-  });
-
-  function drawArrow(ctx, x1, y1, x2, y2, color, width = 3, headLen = 10) {
-    const dx = x2 - x1;
-    const dy = y2 - y1;
-    const len = Math.hypot(dx, dy);
-    if (len < 4) return;
-    const angle = Math.atan2(dy, dx);
-    ctx.save();
-    ctx.strokeStyle = color;
-    ctx.fillStyle = color;
-    ctx.lineWidth = width;
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(x1, y1);
-    ctx.lineTo(x2, y2);
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.moveTo(x2, y2);
-    ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
-    ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6), y2 - headLen * Math.sin(angle + Math.PI / 6));
-    ctx.closePath();
-    ctx.fill();
-    ctx.restore();
-  }
-
-  // ==================== TAB 1: FREIE DIFFUSION ====================
-  const c1 = document.getElementById("canvas1");
-  const ctx1 = c1.getContext("2d");
-  const ch1 = document.getElementById("chart1");
-  const chCtx1 = ch1.getContext("2d");
-
-  const t1State = {
-    wallOpen: false,
-    leftInit: 50,
-    rightInit: 0,
-    temp: 20,
-    running: true,
-    particles: [],
-    history: [],
-    frameCounter: 0
-  };
-
-  function initTab1() {
-    t1State.particles = [];
-    t1State.history = [];
-    t1State.frameCounter = 0;
-    const r = 6.5;
-    const mid = c1.width / 2;
-
-    for (let i = 0; i < t1State.leftInit; i++) {
-      const angle = Math.random() * Math.PI * 2;
-      t1State.particles.push({
-        x: r + 14 + Math.random() * (mid - 2 * r - 28),
-        y: r + 38 + Math.random() * (c1.height - 2 * r - 52),
-        vx: Math.cos(angle),
-        vy: Math.sin(angle),
-        r
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeTab = btn.dataset.tab;
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === activeTab));
       });
-    }
-    for (let i = 0; i < t1State.rightInit; i++) {
-      const angle = Math.random() * Math.PI * 2;
-      t1State.particles.push({
-        x: mid + r + 14 + Math.random() * (mid - 2 * r - 28),
-        y: r + 38 + Math.random() * (c1.height - 2 * r - 52),
-        vx: Math.cos(angle),
-        vy: Math.sin(angle),
-        r
-      });
-    }
-    recordTab1History();
-    updateTab1UI();
-  }
-
-  function recordTab1History() {
-    const mid = c1.width / 2;
-    const total = t1State.particles.length;
-    if (total === 0) {
-      t1State.history.push({ l: 0, r: 0 });
-      return;
-    }
-    const leftCount = t1State.particles.filter(p => p.x < mid).length;
-    const rightCount = total - leftCount;
-    t1State.history.push({
-      l: (leftCount / total) * 100,
-      r: (rightCount / total) * 100
     });
-    if (t1State.history.length > 260) {
-      t1State.history.shift();
+
+    document.querySelectorAll(".task-header").forEach((header) => {
+      header.addEventListener("click", () => {
+        const body = document.getElementById(header.dataset.acc);
+        const isOpen = body.classList.toggle("open");
+        header.lastElementChild.textContent = isOpen ? "▲" : "▼";
+      });
+    });
+
+    /* ==========================================================================
+       TAB 1: DIFFUSION (TEILCHENMODELL) + ECHTZEIT-LINIENDIAGRAMM
+       ========================================================================== */
+    const c1 = document.getElementById("canvas1");
+    const ctx1 = c1.getContext("2d");
+    const chart1 = document.getElementById("chart1");
+    const cctx1 = chart1.getContext("2d");
+
+    const t1 = {
+      wallOpen: false,
+      paused: false,
+      initLeft: 80,
+      initRight: 20,
+      temp: 20,
+      largeSize: false,
+      solutes: [],
+      waters: [],
+      history: [],
+      frameCount: 0
+    };
+
+    function initTab1() {
+      t1.wallOpen = false;
+      t1.paused = false;
+      t1.solutes = [];
+      t1.waters = [];
+      t1.history = [];
+      t1.frameCount = 0;
+
+      const wallBtn = document.getElementById("t1-wall-btn");
+      wallBtn.textContent = "Trennwand entfernen";
+      wallBtn.classList.add("btn-primary");
+      wallBtn.classList.remove("btn-warning");
+      document.getElementById("t1-pause-btn").textContent = "Pause";
+
+      const midX = c1.width / 2;
+      const totalSolutes = 90;
+      const sumInit = t1.initLeft + t1.initRight;
+      const leftCount = sumInit === 0 ? 0 : Math.round((t1.initLeft / sumInit) * totalSolutes);
+      const rightCount = sumInit === 0 ? 0 : totalSolutes - leftCount;
+      const radius = t1.largeSize ? 8.5 : 5.2;
+
+      // Rote gelöste Teilchen erzeugen
+      for (let i = 0; i < leftCount; i++) {
+        const a = Math.random() * Math.PI * 2;
+        t1.solutes.push({
+          x: 20 + Math.random() * (midX - 38),
+          y: 34 + Math.random() * (c1.height - 54),
+          vx: Math.cos(a),
+          vy: Math.sin(a),
+          r: radius
+        });
+      }
+      for (let i = 0; i < rightCount; i++) {
+        const a = Math.random() * Math.PI * 2;
+        t1.solutes.push({
+          x: midX + 18 + Math.random() * (midX - 38),
+          y: 34 + Math.random() * (c1.height - 54),
+          vx: Math.cos(a),
+          vy: Math.sin(a),
+          r: radius
+        });
+      }
+
+      // Hintergrund-Wassermoleküle erzeugen
+      for (let i = 0; i < 64; i++) {
+        const isLeft = i < 32;
+        const a = Math.random() * Math.PI * 2;
+        t1.waters.push({
+          x: isLeft ? 16 + Math.random() * (midX - 30) : midX + 14 + Math.random() * (midX - 30),
+          y: 32 + Math.random() * (c1.height - 48),
+          vx: Math.cos(a),
+          vy: Math.sin(a),
+          r: 3.3
+        });
+      }
+
+      updateTab1Metrics(true);
     }
-  }
 
-  function updateTab1UI() {
-    const mid = c1.width / 2;
-    const total = t1State.particles.length;
-    const leftCount = t1State.particles.filter(p => p.x < mid).length;
-    const rightCount = total - leftCount;
-    const lPct = total ? Math.round((leftCount / total) * 100) : 0;
-    const rPct = total ? 100 - lPct : 0;
+    function updateTab1Metrics(recordSample) {
+      const midX = c1.width / 2;
+      const total = t1.solutes.length;
+      let leftPct = 0;
+      let rightPct = 0;
 
-    document.getElementById("t1-left-pct").textContent = `${lPct} % (${leftCount})`;
-    document.getElementById("t1-right-pct").textContent = `${rPct} % (${rightCount})`;
+      if (total > 0) {
+        const leftC = t1.solutes.filter((p) => p.x < midX).length;
+        leftPct = Math.round((leftC / total) * 100);
+        rightPct = 100 - leftPct;
+      }
 
-    const stateEl = document.getElementById("t1-state");
-    const bioEl = document.getElementById("t1-bio-text");
-    const diff = Math.abs(leftCount - rightCount);
+      document.getElementById("t1-left-pct").textContent = `${leftPct} %`;
+      document.getElementById("t1-right-pct").textContent = `${rightPct} %`;
 
-    if (!t1State.wallOpen) {
-      stateEl.textContent = "Kammern getrennt";
-      stateEl.style.color = "#475569";
-      bioEl.innerHTML = "<strong>Trennwand geschlossen:</strong> Die Teilchen bewegen sich ungerichtet innerhalb ihrer jeweiligen Kammer. Solange die Trennwand geschlossen ist, kann kein Konzentrationsausgleich zwischen den Kammern stattfinden.";
-    } else if (total === 0) {
-      stateEl.textContent = "Keine Teilchen";
-    } else if (diff <= Math.max(2, Math.round(total * 0.06))) {
-      stateEl.textContent = "Dynamisches Gleichgewicht";
-      stateEl.style.color = "#059669";
-      bioEl.innerHTML = "<strong>Dynamisches Gleichgewicht erreicht:</strong> In beiden Kammern herrscht nahezu dieselbe Teilchenkonzentration (~50 % : 50 %). Es wechseln zwar weiterhin einzelne Teilchen in beide Richtungen, aber der <strong>Netto-Fluss ist null</strong>.";
-    } else {
-      stateEl.textContent = "Netto-Diffusion aktiv";
-      stateEl.style.color = "#d97706";
-      const dir = leftCount > rightCount ? "von links nach rechts" : "von rechts nach links";
-      bioEl.innerHTML = `<strong>Konzentrationsgradient vorhanden:</strong> Durch die ungerichtete Brownsche Molekularbewegung gelangen pro Zeiteinheit mehr Teilchen aus der höher konzentrierten Kammer in die niedriger konzentrierte Kammer → <strong>Netto-Teilchenfluss ${dir}</strong>.`;
+      const statusEl = document.getElementById("t1-status");
+      if (!t1.wallOpen) {
+        statusEl.textContent = "Trennwand geschlossen";
+        statusEl.style.color = "#475569";
+      } else if (total === 0) {
+        statusEl.textContent = "Keine gelösten Teilchen";
+        statusEl.style.color = "#475569";
+      } else if (Math.abs(leftPct - rightPct) <= 6) {
+        statusEl.textContent = "Dynamisches Gleichgewicht";
+        statusEl.style.color = "#059669";
+      } else {
+        statusEl.textContent = leftPct > rightPct ? "Netto-Fluss: Links → Rechts" : "Netto-Fluss: Rechts → Links";
+        statusEl.style.color = "#0284c7";
+      }
+
+      if (recordSample) {
+        t1.history.push({ l: leftPct, r: rightPct });
+        if (t1.history.length > 140) t1.history.shift();
+        drawChart1();
+      }
     }
-  }
 
-  function stepTab1() {
-    const w = c1.width;
-    const h = c1.height;
-    const mid = w / 2;
-    const speed = 0.7 + (t1State.temp / 60) * 3.8;
-    const topBound = 36;
-    const botBound = h - 10;
-    const leftBound = 10;
-    const rightBound = w - 10;
+    function drawChart1() {
+      const w = chart1.width;
+      const h = chart1.height;
+      cctx1.clearRect(0, 0, w, h);
 
-    if (t1State.running) {
-      for (const p of t1State.particles) {
-        // Leichte thermische Richtungsänderung (Brownsche Stöße mit Lösungsmittel)
-        const jitter = (Math.random() - 0.5) * 0.16;
-        const angle = Math.atan2(p.vy, p.vx) + jitter;
-        p.vx = Math.cos(angle);
-        p.vy = Math.sin(angle);
+      // Hintergrund & Hilfslinien
+      cctx1.fillStyle = "#f8fafc";
+      cctx1.fillRect(0, 0, w, h);
+
+      cctx1.strokeStyle = "#cbd5e1";
+      cctx1.lineWidth = 1;
+      cctx1.setLineDash([4, 4]);
+      const midY = h / 2;
+      cctx1.beginPath();
+      cctx1.moveTo(32, midY);
+      cctx1.lineTo(w - 10, midY);
+      cctx1.stroke();
+      cctx1.setLineDash([]);
+
+      cctx1.fillStyle = "#64748b";
+      cctx1.font = "10px sans-serif";
+      cctx1.fillText("100%", 2, 12);
+      cctx1.fillText("50%", 6, midY + 3);
+      cctx1.fillText("0%", 10, h - 4);
+
+      if (t1.history.length < 2) return;
+
+      const plotW = w - 44;
+      const stepX = plotW / Math.max(t1.history.length - 1, 1);
+
+      // Linie Links (Rot)
+      cctx1.strokeStyle = "#dc2626";
+      cctx1.lineWidth = 2.2;
+      cctx1.beginPath();
+      t1.history.forEach((pt, idx) => {
+        const px = 34 + idx * stepX;
+        const py = h - 8 - (pt.l / 100) * (h - 18);
+        if (idx === 0) cctx1.moveTo(px, py);
+        else cctx1.lineTo(px, py);
+      });
+      cctx1.stroke();
+
+      // Linie Rechts (Blau)
+      cctx1.strokeStyle = "#0284c7";
+      cctx1.lineWidth = 2.2;
+      cctx1.beginPath();
+      t1.history.forEach((pt, idx) => {
+        const px = 34 + idx * stepX;
+        const py = h - 8 - (pt.r / 100) * (h - 18);
+        if (idx === 0) cctx1.moveTo(px, py);
+        else cctx1.lineTo(px, py);
+      });
+      cctx1.stroke();
+    }
+
+    function moveBoxParticles(arr, speed, midX, wallOpen) {
+      const w = c1.width;
+      const h = c1.height;
+      const wallHalf = 5;
+
+      for (const p of arr) {
+        const jitter = (Math.random() - 0.5) * 0.25;
+        const ang = Math.atan2(p.vy, p.vx) + jitter;
+        p.vx = Math.cos(ang);
+        p.vy = Math.sin(ang);
 
         const prevX = p.x;
-        p.x += p.vx * speed;
-        p.y += p.vy * speed;
+        let nx = p.x + p.vx * speed;
+        let ny = p.y + p.vy * speed;
 
-        if (p.x - p.r < leftBound) { p.x = leftBound + p.r; p.vx = Math.abs(p.vx); }
-        if (p.x + p.r > rightBound) { p.x = rightBound - p.r; p.vx = -Math.abs(p.vx); }
-        if (p.y - p.r < topBound) { p.y = topBound + p.r; p.vy = Math.abs(p.vy); }
-        if (p.y + p.r > botBound) { p.y = botBound - p.r; p.vy = -Math.abs(p.vy); }
+        if (nx < p.r + 8) { nx = p.r + 8; p.vx = Math.abs(p.vx); }
+        if (nx > w - p.r - 8) { nx = w - p.r - 8; p.vx = -Math.abs(p.vx); }
+        if (ny < p.r + 28) { ny = p.r + 28; p.vy = Math.abs(p.vy); }
+        if (ny > h - p.r - 8) { ny = h - p.r - 8; p.vy = -Math.abs(p.vy); }
 
-        if (!t1State.wallOpen) {
-          if (prevX < mid && p.x + p.r > mid - 3) {
-            p.x = mid - 3 - p.r;
+        if (!wallOpen) {
+          if (prevX <= midX - wallHalf && nx > midX - wallHalf - p.r) {
+            nx = midX - wallHalf - p.r;
             p.vx = -Math.abs(p.vx);
-          } else if (prevX >= mid && p.x - p.r < mid + 3) {
-            p.x = mid + 3 + p.r;
+          } else if (prevX >= midX + wallHalf && nx < midX + wallHalf + p.r) {
+            nx = midX + wallHalf + p.r;
             p.vx = Math.abs(p.vx);
           }
         }
-      }
 
-      t1State.frameCounter++;
-      if (t1State.frameCounter % 12 === 0) {
-        recordTab1History();
-        updateTab1UI();
+        p.x = nx;
+        p.y = ny;
       }
     }
 
-    // Render Canvas 1
-    ctx1.clearRect(0, 0, w, h);
+    function stepTab1() {
+      const w = c1.width;
+      const h = c1.height;
+      const midX = w / 2;
 
-    // Kammerhintergründe
-    ctx1.fillStyle = "#f8fafc";
-    ctx1.fillRect(leftBound, topBound, mid - leftBound, botBound - topBound);
-    ctx1.fillStyle = "#f0f9ff";
-    ctx1.fillRect(mid, topBound, rightBound - mid, botBound - topBound);
+      if (!t1.paused) {
+        const baseSpeed = 0.8 + (t1.temp / 45) * 2.8;
+        const soluteSpeed = t1.largeSize ? baseSpeed * 0.52 : baseSpeed;
+        moveBoxParticles(t1.waters, baseSpeed * 1.15, midX, t1.wallOpen);
+        moveBoxParticles(t1.solutes, soluteSpeed, midX, t1.wallOpen);
 
-    // Beschriftung oben
-    ctx1.fillStyle = "#0f172a";
-    ctx1.font = "bold 14px sans-serif";
-    ctx1.textAlign = "center";
-    ctx1.fillText("Kammer Links", mid / 2, 23);
-    ctx1.fillText("Kammer Rechts", mid + mid / 2, 23);
-
-    // Außenrahmen
-    ctx1.strokeStyle = "#334155";
-    ctx1.lineWidth = 3;
-    ctx1.strokeRect(leftBound, topBound, rightBound - leftBound, botBound - topBound);
-
-    // Trennwand
-    if (!t1State.wallOpen) {
-      ctx1.fillStyle = "#334155";
-      ctx1.fillRect(mid - 3, topBound, 6, botBound - topBound);
-    } else {
-      ctx1.strokeStyle = "#94a3b8";
-      ctx1.lineWidth = 2;
-      ctx1.setLineDash([6, 6]);
-      ctx1.beginPath();
-      ctx1.moveTo(mid, topBound);
-      ctx1.lineTo(mid, botBound);
-      ctx1.stroke();
-      ctx1.setLineDash([]);
-    }
-
-    // Teilchen zeichnen
-    for (const p of t1State.particles) {
-      ctx1.beginPath();
-      ctx1.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx1.fillStyle = "#0284c7";
-      ctx1.fill();
-      ctx1.strokeStyle = "#0369a1";
-      ctx1.lineWidth = 1.2;
-      ctx1.stroke();
-    }
-
-    // Dynamischer Netto-Fluss-Pfeil
-    if (t1State.wallOpen && t1State.particles.length > 0) {
-      const leftCount = t1State.particles.filter(p => p.x < mid).length;
-      const rightCount = t1State.particles.length - leftCount;
-      const normDiff = (leftCount - rightCount) / t1State.particles.length; // -1 bis +1
-      if (Math.abs(normDiff) > 0.06) {
-        const arrowLen = Math.max(28, Math.abs(normDiff) * 140);
-        const cy = (topBound + botBound) / 2;
-        if (normDiff > 0) {
-          drawArrow(ctx1, mid - arrowLen / 2, cy, mid + arrowLen / 2, cy, "#f59e0b", 6, 15);
-        } else {
-          drawArrow(ctx1, mid + arrowLen / 2, cy, mid - arrowLen / 2, cy, "#f59e0b", 6, 15);
-        }
-        ctx1.fillStyle = "#b45309";
-        ctx1.font = "bold 12px sans-serif";
-        ctx1.fillText("Netto-Fluss", mid, cy - 16);
-      }
-    }
-
-    // Render Mini-Chart
-    renderChart1();
-  }
-
-  function renderChart1() {
-    const w = ch1.width;
-    const h = ch1.height;
-    chCtx1.clearRect(0, 0, w, h);
-
-    // Hilfslinien 0%, 50%, 100%
-    chCtx1.strokeStyle = "#e2e8f0";
-    chCtx1.lineWidth = 1;
-    [12, h / 2, h - 12].forEach(y => {
-      chCtx1.beginPath();
-      chCtx1.moveTo(34, y);
-      chCtx1.lineTo(w - 10, y);
-      chCtx1.stroke();
-    });
-
-    chCtx1.fillStyle = "#64748b";
-    chCtx1.font = "10px sans-serif";
-    chCtx1.textAlign = "right";
-    chCtx1.fillText("100%", 30, 15);
-    chCtx1.fillText("50%", 30, h / 2 + 3);
-    chCtx1.fillText("0%", 30, h - 9);
-
-    if (t1State.history.length < 2) return;
-    const plotW = w - 44;
-    const plotH = h - 24;
-
-    // Linie Links
-    chCtx1.strokeStyle = "#0f4c5c";
-    chCtx1.lineWidth = 2.4;
-    chCtx1.beginPath();
-    t1State.history.forEach((pt, idx) => {
-      const x = 34 + (idx / Math.max(1, t1State.history.length - 1)) * plotW;
-      const y = 12 + (1 - pt.l / 100) * plotH;
-      if (idx === 0) chCtx1.moveTo(x, y);
-      else chCtx1.lineTo(x, y);
-    });
-    chCtx1.stroke();
-
-    // Linie Rechts
-    chCtx1.strokeStyle = "#06b6d4";
-    chCtx1.lineWidth = 2.4;
-    chCtx1.beginPath();
-    t1State.history.forEach((pt, idx) => {
-      const x = 34 + (idx / Math.max(1, t1State.history.length - 1)) * plotW;
-      const y = 12 + (1 - pt.r / 100) * plotH;
-      if (idx === 0) chCtx1.moveTo(x, y);
-      else chCtx1.lineTo(x, y);
-    });
-    chCtx1.stroke();
-  }
-
-  // Event Listeners Tab 1
-  document.getElementById("t1-wall-closed").addEventListener("click", (e) => {
-    t1State.wallOpen = false;
-    e.target.classList.add("active");
-    document.getElementById("t1-wall-open").classList.remove("active");
-    updateTab1UI();
-  });
-
-  document.getElementById("t1-wall-open").addEventListener("click", (e) => {
-    t1State.wallOpen = true;
-    e.target.classList.add("active");
-    document.getElementById("t1-wall-closed").classList.remove("active");
-    updateTab1UI();
-  });
-
-  document.getElementById("t1-left-slider").addEventListener("input", (e) => {
-    t1State.leftInit = parseInt(e.target.value, 10);
-    document.getElementById("t1-left-val").textContent = `${t1State.leftInit} Teilchen`;
-    initTab1();
-  });
-
-  document.getElementById("t1-right-slider").addEventListener("input", (e) => {
-    t1State.rightInit = parseInt(e.target.value, 10);
-    document.getElementById("t1-right-val").textContent = `${t1State.rightInit} Teilchen`;
-    initTab1();
-  });
-
-  document.getElementById("t1-temp-slider").addEventListener("input", (e) => {
-    t1State.temp = parseInt(e.target.value, 10);
-    document.getElementById("t1-temp-val").textContent = `${t1State.temp} °C`;
-  });
-
-  document.getElementById("t1-play-btn").addEventListener("click", (e) => {
-    t1State.running = !t1State.running;
-    e.target.textContent = t1State.running ? "Pause" : "Weiter";
-  });
-
-  document.getElementById("t1-reset-btn").addEventListener("click", () => {
-    initTab1();
-  });
-
-  // ==================== TAB 2: SELEKTIVE PERMEABILITÄT ====================
-  const c2 = document.getElementById("canvas2");
-  const ctx2 = c2.getContext("2d");
-
-  const t2State = {
-    mol: "o2", // o2, h2o, glucose, na
-    channels: false,
-    topPct: 90,
-    particles: [],
-    crossings: [],
-    time: 0
-  };
-
-  const molInfo = {
-    o2: {
-      name: "Sauerstoff (O₂)",
-      r: 5.5,
-      color: "#ef4444",
-      stroke: "#b91c1c",
-      lipidsPassProb: 0.92,
-      channelPass: true,
-      bioOff: "<strong>Sauerstoff (O₂) – reine Lipiddoppelschicht:</strong> Sehr kleines, <em>unpolares</em> (ungeladenes) Molekül. Es löst sich gut im hydrophoben Inneren der Fettsäureschwänze und durchquert die Membran ungehindert durch <strong>einfache Diffusion</strong>.",
-      bioOn: "<strong>Sauerstoff (O₂) – mit Membranproteinen:</strong> Da O₂ bereits durch <strong>einfache Diffusion</strong> nahezu ungehindert durch die gesamte Lipiddoppelschicht tritt, sind für Gase keine speziellen Transportproteine erforderlich."
-    },
-    h2o: {
-      name: "Wasser (H₂O)",
-      r: 6,
-      color: "#0284c7",
-      stroke: "#0369a1",
-      lipidsPassProb: 0.055,
-      channelPass: true,
-      bioOff: "<strong>Wasser (H₂O) – reine Lipiddoppelschicht:</strong> Wasser ist zwar ein starker <em>Dipol</em>, aber extrem klein (∅ ≈ 0,28 nm). Durch die Wärmebewegung der Phospholipide entstehen winzige Lücken, durch die einzelne Wassermoleküle sehr langsam per <strong>einfacher Diffusion</strong> schlüpfen können.",
-      bioOn: "<strong>Wasser (H₂O) – mit Aquaporinen:</strong> Über die wassergefüllten Poren der <strong>Aquaporine</strong> (integrale Kanalproteine) strömen Wassermoleküle im „Gänsemarsch“ um ein Vielfaches schneller durch die Membran (<strong>erleichterte Diffusion</strong>)."
-    },
-    glucose: {
-      name: "Glucose (C₆H₁₂O₆)",
-      r: 11,
-      color: "#8b5cf6",
-      stroke: "#6d28d9",
-      lipidsPassProb: 0.0,
-      channelPass: true,
-      bioOff: "<strong>Glucose – reine Lipiddoppelschicht:</strong> Glucose ist ein <em>großes, stark polares</em> Molekül (viele OH-Gruppen). Es prallt am hydrophoben Inneren der Fettsäureschwänze vollständig ab – die reine Lipiddoppelschicht ist für Glucose praktisch undurchlässig.",
-      bioOn: "<strong>Glucose – mit Transportproteinen:</strong> Erst mithilfe spezifischer Transportproteine (Glucosetransporter) kann Glucose entlang ihres Konzentrationsgradienten durch <strong>erleichterte Diffusion</strong> ins Cytoplasma gelangen."
-    },
-    na: {
-      name: "Natrium-Ion (Na⁺)",
-      r: 6.5,
-      color: "#f59e0b",
-      stroke: "#b45309",
-      lipidsPassProb: 0.0,
-      channelPass: true,
-      bioOff: "<strong>Natrium-Ion (Na⁺) – reine Lipiddoppelschicht:</strong> Durch seine positive <em>elektrische Ladung</em> zieht das Ion Wassermoleküle an und bildet eine feste <strong>Hydrathülle</strong>. Das Eindringen einer Ladung in den unpolaren Membrankern ist energetisch unmöglich → vollständige Abweisung.",
-      bioOn: "<strong>Natrium-Ion (Na⁺) – mit Ionenkanälen:</strong> Geöffnete, spezifische Natrium-Kanalproteine bilden eine hydrophile Pore durch die Membran und ermöglichen den passiven Einstrom durch <strong>erleichterte Diffusion</strong>."
-    }
-  };
-
-  function initTab2() {
-    t2State.particles = [];
-    t2State.crossings = [];
-    const total = 44;
-    const topN = Math.round((t2State.topPct / 100) * total);
-    const botN = total - topN;
-    const info = molInfo[t2State.mol];
-    const memTop = 175;
-    const memBot = 255;
-
-    for (let i = 0; i < total; i++) {
-      const isTop = i < topN;
-      const angle = Math.random() * Math.PI * 2;
-      t2State.particles.push({
-        x: 24 + Math.random() * (c2.width - 48),
-        y: isTop
-          ? 24 + Math.random() * (memTop - 44)
-          : memBot + 24 + Math.random() * (c2.height - memBot - 44),
-        vx: Math.cos(angle),
-        vy: Math.sin(angle),
-        r: info.r,
-        inMembrane: false,
-        inChannel: -1
-      });
-    }
-    updateTab2UI();
-  }
-
-  function updateTab2UI() {
-    const memMid = 215;
-    const topC = t2State.particles.filter(p => p.y < memMid).length;
-    const botC = t2State.particles.length - topC;
-    document.getElementById("t2-top-count").textContent = `${topC} Teilchen`;
-    document.getElementById("t2-bot-count").textContent = `${botC} Teilchen`;
-
-    const now = performance.now();
-    t2State.crossings = t2State.crossings.filter(t => now - t < 3000);
-    const rate = (t2State.crossings.length / 3).toFixed(1).replace(".", ",");
-    document.getElementById("t2-rate").textContent = `${rate} / s`;
-
-    const info = molInfo[t2State.mol];
-    document.getElementById("t2-bio-text").innerHTML = t2State.channels ? info.bioOn : info.bioOff;
-  }
-
-  function stepTab2() {
-    const w = c2.width;
-    const h = c2.height;
-    const memTop = 175;
-    const memBot = 255;
-    const memMid = 215;
-    const channelXs = [210, 510];
-    const channelHalfW = 19;
-    const info = molInfo[t2State.mol];
-    const speed = 2.1;
-
-    t2State.time += 0.04;
-
-    for (const p of t2State.particles) {
-      const jitter = (Math.random() - 0.5) * 0.14;
-      const angle = Math.atan2(p.vy, p.vx) + jitter;
-      p.vx = Math.cos(angle);
-      p.vy = Math.sin(angle);
-
-      const prevY = p.y;
-      let nextX = p.x + p.vx * speed;
-      let nextY = p.y + p.vy * speed;
-
-      // Außenwände
-      const margin = t2State.mol === "na" ? p.r + 7 : p.r + 4;
-      if (nextX < margin) { nextX = margin; p.vx = Math.abs(p.vx); }
-      if (nextX > w - margin) { nextX = w - margin; p.vx = -Math.abs(p.vx); }
-      if (nextY < margin + 22) { nextY = margin + 22; p.vy = Math.abs(p.vy); }
-      if (nextY > h - margin - 18) { nextY = h - margin - 18; p.vy = -Math.abs(p.vy); }
-
-      // Prüfung ob im Kanalbereich
-      let nearChannel = -1;
-      if (t2State.channels) {
-        for (let idx = 0; idx < channelXs.length; idx++) {
-          if (Math.abs(nextX - channelXs[idx]) < channelHalfW - 3) {
-            nearChannel = idx;
-            break;
-          }
+        t1.frameCount++;
+        if (t1.frameCount % 12 === 0) {
+          updateTab1Metrics(true);
         }
       }
 
-      // Interaktion mit Membran
-      if (nearChannel !== -1 && info.channelPass) {
-        // Durchtritt durch Kanalprotein (erleichterte Diffusion)
-        if ((prevY < memMid && nextY >= memMid) || (prevY >= memMid && nextY < memMid)) {
-          t2State.crossings.push(performance.now());
-        }
-        // In der Pore leicht führen
-        if (nextY > memTop - 10 && nextY < memBot + 10) {
-          nextX += (channelXs[nearChannel] - nextX) * 0.18;
-        }
+      // Zeichenfläche
+      ctx1.clearRect(0, 0, w, h);
+      ctx1.fillStyle = "#f0f9ff";
+      ctx1.fillRect(0, 0, w, h);
+
+      // Kopfzeile im Canvas
+      ctx1.fillStyle = "#e0f2fe";
+      ctx1.fillRect(0, 0, w, 26);
+      ctx1.fillStyle = "#0f4c5c";
+      ctx1.font = "bold 13px sans-serif";
+      ctx1.textAlign = "center";
+      ctx1.fillText("Kammer Links", w * 0.25, 18);
+      ctx1.fillText("Kammer Rechts", w * 0.75, 18);
+
+      // Wassermoleküle
+      for (const wp of t1.waters) {
+        ctx1.beginPath();
+        ctx1.arc(wp.x, wp.y, wp.r, 0, Math.PI * 2);
+        ctx1.fillStyle = "rgba(56, 189, 248, 0.55)";
+        ctx1.fill();
+      }
+
+      // Gelöste Teilchen
+      for (const sp of t1.solutes) {
+        ctx1.beginPath();
+        ctx1.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+        ctx1.fillStyle = "#ef4444";
+        ctx1.fill();
+        ctx1.strokeStyle = "#991b1b";
+        ctx1.lineWidth = 1.4;
+        ctx1.stroke();
+      }
+
+      // Trennwand oder gestrichelte Mittellinie
+      if (!t1.wallOpen) {
+        ctx1.fillStyle = "#475569";
+        ctx1.fillRect(midX - 5, 26, 10, h - 26);
       } else {
-        // Auftreffen auf Lipiddoppelschicht von oben
-        if (prevY + p.r <= memTop && nextY + p.r > memTop) {
-          if (Math.random() < info.lipidsPassProb) {
-            p.inMembrane = true;
+        ctx1.strokeStyle = "#94a3b8";
+        ctx1.lineWidth = 1.5;
+        ctx1.setLineDash([6, 6]);
+        ctx1.beginPath();
+        ctx1.moveTo(midX, 26);
+        ctx1.lineTo(midX, h);
+        ctx1.stroke();
+        ctx1.setLineDash([]);
+      }
+    }
+
+    // Event Listeners Tab 1
+    document.getElementById("t1-wall-btn").addEventListener("click", (e) => {
+      t1.wallOpen = !t1.wallOpen;
+      const btn = e.target;
+      if (t1.wallOpen) {
+        btn.textContent = "Trennwand einsetzen";
+        btn.classList.remove("btn-primary");
+        btn.classList.add("btn-warning");
+      } else {
+        btn.textContent = "Trennwand entfernen";
+        btn.classList.add("btn-primary");
+        btn.classList.remove("btn-warning");
+      }
+      updateTab1Metrics(false);
+    });
+
+    document.getElementById("t1-pause-btn").addEventListener("click", (e) => {
+      t1.paused = !t1.paused;
+      e.target.textContent = t1.paused ? "Fortsetzen" : "Pause";
+    });
+
+    document.getElementById("t1-init-left").addEventListener("input", (e) => {
+      t1.initLeft = parseInt(e.target.value, 10);
+      document.getElementById("t1-init-left-val").textContent = `${t1.initLeft} %`;
+      initTab1();
+    });
+
+    document.getElementById("t1-init-right").addEventListener("input", (e) => {
+      t1.initRight = parseInt(e.target.value, 10);
+      document.getElementById("t1-init-right-val").textContent = `${t1.initRight} %`;
+      initTab1();
+    });
+
+    document.getElementById("t1-temp").addEventListener("input", (e) => {
+      t1.temp = parseInt(e.target.value, 10);
+      document.getElementById("t1-temp-val").textContent = `${t1.temp} °C`;
+    });
+
+    document.getElementById("t1-size-small").addEventListener("click", () => {
+      t1.largeSize = false;
+      document.getElementById("t1-size-small").classList.add("active");
+      document.getElementById("t1-size-large").classList.remove("active");
+      initTab1();
+    });
+
+    document.getElementById("t1-size-large").addEventListener("click", () => {
+      t1.largeSize = true;
+      document.getElementById("t1-size-large").classList.add("active");
+      document.getElementById("t1-size-small").classList.remove("active");
+      initTab1();
+    });
+
+    document.getElementById("t1-reset-btn").addEventListener("click", initTab1);
+
+    /* ==========================================================================
+       TAB 2: SELEKTIVE PERMEABILITÄT (BIOMEMBRAN)
+       ========================================================================== */
+    const c2 = document.getElementById("canvas2");
+    const ctx2 = c2.getContext("2d");
+
+    const t2 = {
+      mol: "o2",
+      channels: 0,
+      topPct: 90,
+      temp: 20,
+      paused: false,
+      particles: [],
+      simpleCrossings: 0,
+      facCrossings: 0,
+      phase: 0
+    };
+
+    const molConfigs = {
+      o2: {
+        r: 5.5,
+        color: "#ef4444",
+        stroke: "#991b1b",
+        lipidProb: 1.0, // 100 % ungehinderte einfache Diffusion durch die Lipiddoppelschicht!
+        permText: "100 % (ungehindert)",
+        textNoChan: "<strong>Sauerstoff (O₂) / CO₂:</strong> Kleine, <em>unpolare</em> Moleküle. Sie werden vom hydrophoben Inneren der Fettsäureschwänze nicht abgestoßen und gleiten ohne Transportproteine direkt zwischen den Phospholipiden hindurch (<strong>100 % einfache Diffusion</strong>).",
+        textWithChan: "<strong>Sauerstoff (O₂) / CO₂:</strong> Da O₂ und CO₂ bereits durch <strong>einfache Diffusion</strong> ungehindert durch die gesamte Lipiddoppelschicht treten, erhöhen zusätzliche Kanalproteine die Gesamtpassage kaum."
+      },
+      h2o: {
+        r: 6.0,
+        color: "#0284c7",
+        stroke: "#0369a1",
+        lipidProb: 0.05, // ~ 5 % Chance durch vorübergehende Lücken in der Lipidschicht
+        permText: "1 % (mäßig / langsam)",
+        textNoChan: "<strong>Wasser (H₂O):</strong> Sehr kleines <em>Dipolmolekül</em>. Bei 0 Kanalproteinen schlüpfen nur vereinzelte Moleküle (~5 % Chance) durch vorübergehende Lücken zwischen den Phospholipiden (<strong>langsame einfache Diffusion</strong>).",
+        textWithChan: "<strong>Wasser (H₂O) mit Aquaporinen:</strong> Durch die polaren Poren der <strong>Aquaporine</strong> strömen Wassermoleküle zusätzlich sehr rasch im „Gänsemarsch“ durch die Membran (<strong>erleichterte Diffusion</strong>)."
+      },
+      glucose: {
+        r: 10.5,
+        color: "#8b5cf6",
+        stroke: "#5b21b6",
+        lipidProb: 0.0, // 0 % einfache Diffusion
+        permText: "0,000 05 % (undurchlässig)",
+        textNoChan: "<strong>Glucose:</strong> <em>Großes, stark polares</em> Molekül (viele OH-Gruppen). Es prallt am hydrophoben Membrankern vollständig ab – die reine Lipiddoppelschicht ist undurchlässig (<strong>0 % einfache Diffusion</strong>).",
+        textWithChan: "<strong>Glucose mit Glucosetransportern:</strong> Erst mithilfe spezifischer integraler Transportproteine kann Glucose entlang des Konzentrationsgradienten durch <strong>erleichterte Diffusion</strong> ins Cytoplasma gelangen."
+      },
+      na: {
+        r: 6.5,
+        color: "#f59e0b",
+        stroke: "#b45309",
+        lipidProb: 0.0, // 0 % einfache Diffusion
+        permText: "< 0,000 000 01 % (undurchlässig)",
+        textNoChan: "<strong>Ionen (Na⁺ / Cl⁻):</strong> Durch ihre <em>elektrische Ladung</em> binden Ionen Wassermoleküle in einer festen <strong>Hydrathülle</strong>. Das Eindringen einer Ladung in das unpolare Membraninnere ist unmöglich (<strong>0 % einfache Diffusion</strong>).",
+        textWithChan: "<strong>Ionen (Na⁺ / Cl⁻) mit Ionenkanälen:</strong> Geöffnete Ionenkanäle bilden eine hydrophile Pore durch die Membran und ermöglichen die passive Passage durch <strong>erleichterte Diffusion</strong>."
+      }
+    };
+
+    function getChannelXList(count, width) {
+      if (count <= 0) return [];
+      const res = [];
+      const gap = width / (count + 1);
+      for (let i = 1; i <= count; i++) {
+        res.push(Math.round(gap * i));
+      }
+      return res;
+    }
+
+    function initTab2() {
+      t2.particles = [];
+      t2.simpleCrossings = 0;
+      t2.facCrossings = 0;
+
+      const total = 46;
+      const topN = Math.round((t2.topPct / 100) * total);
+      const cfg = molConfigs[t2.mol];
+      const memTop = 180;
+      const memBot = 260;
+
+      for (let i = 0; i < total; i++) {
+        const isTop = i < topN;
+        const ang = Math.random() * Math.PI * 2;
+        t2.particles.push({
+          x: 26 + Math.random() * (c2.width - 52),
+          y: isTop
+            ? 30 + Math.random() * (memTop - 48)
+            : memBot + 22 + Math.random() * (c2.height - memBot - 44),
+          vx: Math.cos(ang),
+          vy: Math.sin(ang),
+          r: cfg.r,
+          mode: "none", // "none" | "lipid" | "channel"
+          counted: false
+        });
+      }
+      updateTab2Stats();
+    }
+
+    function updateTab2Stats() {
+      const memMid = 220;
+      const topCount = t2.particles.filter((p) => p.y < memMid).length;
+      const botCount = t2.particles.length - topCount;
+      document.getElementById("t2-top-count").textContent = `${topCount} Teilchen`;
+      document.getElementById("t2-bot-count").textContent = `${botCount} Teilchen`;
+      document.getElementById("t2-simple-count").textContent = `${t2.simpleCrossings} Durchtritte`;
+      document.getElementById("t2-fac-count").textContent = `${t2.facCrossings} Durchtritte`;
+
+      const cfg = molConfigs[t2.mol];
+      document.getElementById("t2-perm").textContent = cfg.permText;
+      document.getElementById("t2-explanation").innerHTML =
+        t2.channels > 0 ? cfg.textWithChan : cfg.textNoChan;
+    }
+
+    function stepTab2() {
+      const w = c2.width;
+      const h = c2.height;
+      const memTop = 180;
+      const memBot = 260;
+      const memMid = 220;
+      const chanXs = getChannelXList(t2.channels, w);
+      const chanHalfW = 19;
+      const cfg = molConfigs[t2.mol];
+
+      if (!t2.paused) {
+        t2.phase += 0.04;
+        const speed = 1.0 + (t2.temp / 45) * 2.5;
+
+        for (const p of t2.particles) {
+          const jitter = (Math.random() - 0.5) * 0.16;
+          const ang = Math.atan2(p.vy, p.vx) + jitter;
+          p.vx = Math.cos(ang);
+          p.vy = Math.sin(ang);
+
+          const prevY = p.y;
+          let nx = p.x + p.vx * speed;
+          let ny = p.y + p.vy * speed;
+
+          const pad = t2.mol === "na" ? p.r + 7 : p.r + 5;
+          if (nx < pad) { nx = pad; p.vx = Math.abs(p.vx); }
+          if (nx > w - pad) { nx = w - pad; p.vx = -Math.abs(p.vx); }
+          if (ny < pad + 22) { ny = pad + 22; p.vy = Math.abs(p.vy); }
+          if (ny > h - pad - 18) { ny = h - pad - 18; p.vy = -Math.abs(p.vy); }
+
+          let inChanIdx = -1;
+          for (let i = 0; i < chanXs.length; i++) {
+            if (Math.abs(nx - chanXs[i]) < chanHalfW - 2) {
+              inChanIdx = i;
+              break;
+            }
+          }
+
+          const wasOutside = prevY <= memTop - p.r || prevY >= memBot + p.r;
+          const inMemZone = ny > memTop - p.r && ny < memBot + p.r;
+
+          if (!inMemZone) {
+            p.mode = "none";
+            p.counted = false;
           } else {
-            nextY = memTop - p.r;
-            p.vy = -Math.abs(p.vy);
-            p.inMembrane = false;
+            if (wasOutside) {
+              if (inChanIdx !== -1) {
+                p.mode = "channel";
+              } else if (Math.random() < cfg.lipidProb) {
+                p.mode = "lipid";
+              } else {
+                p.mode = "none";
+              }
+            }
+
+            if (p.mode === "channel" && inChanIdx !== -1) {
+              nx += (chanXs[inChanIdx] - nx) * 0.25;
+              if (Math.abs(p.vy) < 0.4) {
+                p.vy = p.vy >= 0 ? 0.6 : -0.6;
+                const n = Math.hypot(p.vx, p.vy);
+                p.vx /= n;
+                p.vy /= n;
+              }
+            } else if (p.mode === "lipid") {
+              if (Math.abs(p.vy) < 0.4) {
+                p.vy = p.vy >= 0 ? 0.6 : -0.6;
+                const n = Math.hypot(p.vx, p.vy);
+                p.vx /= n;
+                p.vy /= n;
+              }
+            } else {
+              if (prevY <= memMid) {
+                ny = memTop - p.r;
+                p.vy = -Math.abs(p.vy);
+              } else {
+                ny = memBot + p.r;
+                p.vy = Math.abs(p.vy);
+              }
+            }
+
+            // Mittelliniendurchtritt zählen
+            if (!p.counted && ((prevY < memMid && ny >= memMid) || (prevY >= memMid && ny < memMid))) {
+              p.counted = true;
+              if (p.mode === "channel") t2.facCrossings++;
+              else if (p.mode === "lipid") t2.simpleCrossings++;
+              updateTab2Stats();
+            }
           }
-        }
-        // Auftreffen auf Lipiddoppelschicht von unten
-        else if (prevY - p.r >= memBot && nextY - p.r < memBot) {
-          if (Math.random() < info.lipidsPassProb) {
-            p.inMembrane = true;
-          } else {
-            nextY = memBot + p.r;
-            p.vy = Math.abs(p.vy);
-            p.inMembrane = false;
-          }
-        }
-        // Falls Teilchen in der Lipidschicht ist
-        if (nextY > memTop && nextY < memBot) {
-          if (!p.inMembrane) {
-            // Sicherheits-Auswurf
-            nextY = prevY < memMid ? memTop - p.r : memBot + p.r;
-            p.vy = prevY < memMid ? -Math.abs(p.vy) : Math.abs(p.vy);
-          } else if ((prevY < memMid && nextY >= memMid) || (prevY >= memMid && nextY < memMid)) {
-            t2State.crossings.push(performance.now());
-          }
-        } else {
-          p.inMembrane = false;
+
+          p.x = nx;
+          p.y = ny;
         }
       }
 
-      p.x = nextX;
-      p.y = nextY;
-    }
+      // Zeichenfläche
+      ctx2.clearRect(0, 0, w, h);
 
-    if (Math.round(t2State.time * 25) % 8 === 0) {
-      updateTab2UI();
-    }
+      ctx2.fillStyle = "#f0f9ff";
+      ctx2.fillRect(0, 0, w, memTop);
+      ctx2.fillStyle = "#fefce8";
+      ctx2.fillRect(0, memBot, w, h - memBot);
 
-    // Render Canvas 2
-    ctx2.clearRect(0, 0, w, h);
+      // Hydrophober Membrankern
+      ctx2.fillStyle = "#fef9c3";
+      ctx2.fillRect(0, memTop + 10, w, memBot - memTop - 20);
 
-    // Hintergrund Extrazellulärer Raum & Cytoplasma
-    ctx2.fillStyle = "#f0f9ff";
-    ctx2.fillRect(0, 0, w, memTop);
-    ctx2.fillStyle = "#fefce8";
-    ctx2.fillRect(0, memBot, w, h - memBot);
+      // Phospholipide zeichnen (inkl. Verdrängungseffekt beim Durchtritt von O2/H2O)
+      const step = 20;
+      for (let lx = 14; lx < w - 10; lx += step) {
+        if (chanXs.some((cx) => Math.abs(lx - cx) < 34)) continue;
 
-    // Hydrophober Kernbereich
-    ctx2.fillStyle = "#fef9c3";
-    ctx2.fillRect(0, memTop + 10, w, memBot - memTop - 20);
+        let push = 0;
+        for (const p of t2.particles) {
+          if (p.mode === "lipid" && p.y > memTop - 12 && p.y < memBot + 12) {
+            const dx = lx - p.x;
+            if (Math.abs(dx) < 25) {
+              push += (dx >= 0 ? 1 : -1) * (1 - Math.abs(dx) / 25) * 6;
+            }
+          }
+        }
 
-    // Phospholipide zeichnen
-    const lipidSpacing = 20;
-    for (let lx = 14; lx < w - 10; lx += lipidSpacing) {
-      // Aussparung für Kanalproteine
-      if (t2State.channels && channelXs.some(cx => Math.abs(lx - cx) < 34)) continue;
+        const sway = Math.sin(t2.phase * 2 + lx * 0.08) * 1.3 + push;
 
-      const wobble = Math.sin(t2State.time * 2 + lx * 0.1) * 1.4;
+        // Fettsäureschwänze
+        ctx2.strokeStyle = "#eab308";
+        ctx2.lineWidth = 2.2;
+        ctx2.beginPath();
+        ctx2.moveTo(lx - 3 + sway, memTop + 10);
+        ctx2.lineTo(lx - 4 - sway * 0.35, memMid - 4);
+        ctx2.moveTo(lx + 3 + sway, memTop + 10);
+        ctx2.lineTo(lx + 4 - sway * 0.35, memMid - 4);
 
-      // Fettsäureschwänze oben & unten
-      ctx2.strokeStyle = "#eab308";
-      ctx2.lineWidth = 2.2;
-      ctx2.beginPath();
-      ctx2.moveTo(lx - 3 + wobble, memTop + 10);
-      ctx2.lineTo(lx - 4 - wobble, memMid - 4);
-      ctx2.moveTo(lx + 3 + wobble, memTop + 10);
-      ctx2.lineTo(lx + 4 - wobble, memMid - 4);
+        ctx2.moveTo(lx - 3 - sway * 0.35, memBot - 10);
+        ctx2.lineTo(lx - 4 + sway, memMid + 4);
+        ctx2.moveTo(lx + 3 - sway * 0.35, memBot - 10);
+        ctx2.lineTo(lx + 4 + sway, memMid + 4);
+        ctx2.stroke();
 
-      ctx2.moveTo(lx - 3 - wobble, memBot - 10);
-      ctx2.lineTo(lx - 4 + wobble, memMid + 4);
-      ctx2.moveTo(lx + 3 - wobble, memBot - 10);
-      ctx2.lineTo(lx + 4 + wobble, memMid + 4);
-      ctx2.stroke();
+        // Hydrophile Köpfe
+        ctx2.fillStyle = "#0284c7";
+        ctx2.strokeStyle = "#0369a1";
+        ctx2.lineWidth = 1.3;
+        ctx2.beginPath();
+        ctx2.arc(lx + sway, memTop + 6, 7.5, 0, Math.PI * 2);
+        ctx2.fill();
+        ctx2.stroke();
 
-      // Hydrophile Kopfgruppen
-      ctx2.fillStyle = "#0284c7";
-      ctx2.strokeStyle = "#0369a1";
-      ctx2.lineWidth = 1.3;
-      ctx2.beginPath();
-      ctx2.arc(lx + wobble, memTop + 6, 7.5, 0, Math.PI * 2);
-      ctx2.fill();
-      ctx2.stroke();
+        ctx2.beginPath();
+        ctx2.arc(lx + sway, memBot - 6, 7.5, 0, Math.PI * 2);
+        ctx2.fill();
+        ctx2.stroke();
+      }
 
-      ctx2.beginPath();
-      ctx2.arc(lx - wobble, memBot - 6, 7.5, 0, Math.PI * 2);
-      ctx2.fill();
-      ctx2.stroke();
-    }
-
-    // Integrale Kanalproteine zeichnen
-    if (t2State.channels) {
-      for (const cx of channelXs) {
-        // Linke und rechte Kanalhälfte
+      // Integrale Kanal-/Transportproteine
+      for (const cx of chanXs) {
         ctx2.fillStyle = "#fed7aa";
         ctx2.strokeStyle = "#c2410c";
         ctx2.lineWidth = 2.2;
 
-        // Linker Flügel
         ctx2.beginPath();
         ctx2.roundRect(cx - 34, memTop - 10, 17, memBot - memTop + 20, 8);
         ctx2.fill();
         ctx2.stroke();
 
-        // Rechter Flügel
         ctx2.beginPath();
         ctx2.roundRect(cx + 17, memTop - 10, 17, memBot - memTop + 20, 8);
         ctx2.fill();
         ctx2.stroke();
 
-        // Hydrophile Pore in der Mitte
-        ctx2.fillStyle = "rgba(224, 242, 254, 0.85)";
+        ctx2.fillStyle = "rgba(224, 242, 254, 0.9)";
         ctx2.fillRect(cx - 16, memTop - 6, 32, memBot - memTop + 12);
       }
-    }
 
-    // Beschriftung der Räume
-    ctx2.fillStyle = "#0f4c5c";
-    ctx2.font = "bold 13px sans-serif";
-    ctx2.textAlign = "left";
-    ctx2.fillText("Extrazellulärer Raum (Außen)", 14, 20);
-    ctx2.fillText("Cytoplasma (Zellinneres)", 14, h - 10);
+      // Raumbeschriftungen
+      ctx2.fillStyle = "#0f4c5c";
+      ctx2.font = "bold 13px sans-serif";
+      ctx2.textAlign = "left";
+      ctx2.fillText("Extrazellulärraum (Außen)", 14, 20);
+      ctx2.fillText("Cytoplasma (Zellinneres)", 14, h - 10);
 
-    // Teilchen zeichnen
-    for (const p of t2State.particles) {
-      if (t2State.mol === "na") {
-        // Hydrathülle um Na+
+      // Teilchen zeichnen
+      for (const p of t2.particles) {
+        if (t2.mol === "na") {
+          ctx2.beginPath();
+          ctx2.arc(p.x, p.y, p.r + 6, 0, Math.PI * 2);
+          ctx2.fillStyle = "rgba(56, 189, 248, 0.25)";
+          ctx2.fill();
+          ctx2.strokeStyle = "#38bdf8";
+          ctx2.lineWidth = 1.2;
+          ctx2.setLineDash([3, 3]);
+          ctx2.stroke();
+          ctx2.setLineDash([]);
+        }
+
+        if (p.mode === "lipid") {
+          ctx2.beginPath();
+          ctx2.arc(p.x, p.y, p.r + 4.5, 0, Math.PI * 2);
+          ctx2.fillStyle = "rgba(16, 185, 129, 0.35)";
+          ctx2.fill();
+        }
+
         ctx2.beginPath();
-        ctx2.arc(p.x, p.y, p.r + 6, 0, Math.PI * 2);
-        ctx2.fillStyle = "rgba(56, 189, 248, 0.25)";
+        ctx2.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx2.fillStyle = cfg.color;
         ctx2.fill();
-        ctx2.strokeStyle = "#38bdf8";
-        ctx2.lineWidth = 1.2;
-        ctx2.setLineDash([3, 3]);
+        ctx2.strokeStyle = cfg.stroke;
+        ctx2.lineWidth = 1.5;
         ctx2.stroke();
-        ctx2.setLineDash([]);
-      }
 
-      ctx2.beginPath();
-      ctx2.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx2.fillStyle = info.color;
-      ctx2.fill();
-      ctx2.strokeStyle = info.stroke;
-      ctx2.lineWidth = 1.5;
-      ctx2.stroke();
-
-      if (t2State.mol === "na") {
-        ctx2.fillStyle = "#ffffff";
-        ctx2.font = "bold 9px sans-serif";
-        ctx2.textAlign = "center";
-        ctx2.fillText("+", p.x, p.y + 3);
-      } else if (t2State.mol === "glucose") {
-        ctx2.fillStyle = "#ffffff";
-        ctx2.font = "bold 9px sans-serif";
-        ctx2.textAlign = "center";
-        ctx2.fillText("G", p.x, p.y + 3);
+        if (t2.mol === "na") {
+          ctx2.fillStyle = "#ffffff";
+          ctx2.font = "bold 9px sans-serif";
+          ctx2.textAlign = "center";
+          ctx2.fillText("+", p.x, p.y + 3);
+        } else if (t2.mol === "glucose") {
+          ctx2.fillStyle = "#ffffff";
+          ctx2.font = "bold 9px sans-serif";
+          ctx2.textAlign = "center";
+          ctx2.fillText("G", p.x, p.y + 3);
+        }
       }
     }
-  }
 
-  // Event Listeners Tab 2
-  document.querySelectorAll("[data-mol]").forEach(btn => {
-    btn.addEventListener("click", () => {
-      t2State.mol = btn.dataset.mol;
-      document.querySelectorAll("[data-mol]").forEach(b => b.classList.toggle("active", b === btn));
+    // Event Listeners Tab 2
+    document.querySelectorAll("[data-mol]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        t2.mol = btn.dataset.mol;
+        document.querySelectorAll("[data-mol]").forEach((b) => b.classList.toggle("active", b === btn));
+        initTab2();
+      });
+    });
+
+    document.getElementById("t2-chan").addEventListener("input", (e) => {
+      t2.channels = parseInt(e.target.value, 10);
+      document.getElementById("t2-chan-val").textContent =
+        t2.channels === 0
+          ? "0 Kanäle (reine Lipidschicht)"
+          : `${t2.channels} Transportprotein${t2.channels > 1 ? "e" : ""}`;
+      updateTab2Stats();
+    });
+
+    document.getElementById("t2-grad").addEventListener("input", (e) => {
+      t2.topPct = parseInt(e.target.value, 10);
+      document.getElementById("t2-grad-val").textContent = `${t2.topPct} % oben / ${100 - t2.topPct} % unten`;
       initTab2();
     });
-  });
 
-  document.getElementById("t2-chan-off").addEventListener("click", (e) => {
-    t2State.channels = false;
-    e.target.classList.add("active");
-    document.getElementById("t2-chan-on").classList.remove("active");
-    updateTab2UI();
-  });
+    document.getElementById("t2-temp").addEventListener("input", (e) => {
+      t2.temp = parseInt(e.target.value, 10);
+      document.getElementById("t2-temp-val").textContent = `${t2.temp} °C`;
+    });
 
-  document.getElementById("t2-chan-on").addEventListener("click", (e) => {
-    t2State.channels = true;
-    e.target.classList.add("active");
-    document.getElementById("t2-chan-off").classList.remove("active");
-    updateTab2UI();
-  });
+    document.getElementById("t2-pause-btn").addEventListener("click", (e) => {
+      t2.paused = !t2.paused;
+      e.target.textContent = t2.paused ? "Fortsetzen" : "Pause";
+    });
 
-  document.getElementById("t2-conc-slider").addEventListener("input", (e) => {
-    t2State.topPct = parseInt(e.target.value, 10);
-    document.getElementById("t2-conc-val").textContent = `${t2State.topPct} % oben / ${100 - t2State.topPct} % unten`;
-    initTab2();
-  });
+    document.getElementById("t2-reset-btn").addEventListener("click", initTab2);
 
-  document.getElementById("t2-reset-btn").addEventListener("click", initTab2);
+    /* ==========================================================================
+       TAB 3: OSMOSE (U-ROHR-MODELL)
+       ========================================================================== */
+    const c3 = document.getElementById("canvas3");
+    const ctx3 = c3.getContext("2d");
 
-  // ==================== TAB 3: OSMOSE AM U-ROHR ====================
-  const c3 = document.getElementById("canvas3");
-  const ctx3 = c3.getContext("2d");
+    const t3 = {
+      concLeft: 10,
+      concRight: 70,
+      temp: 20,
+      paused: false,
+      currentShift: 0, // -1 bis +1 (positiv = Spiegel rechts steigt)
+      solutesL: [],
+      solutesR: [],
+      waters: []
+    };
 
-  const t3State = {
-    leftConc: 1,
-    rightConc: 5,
-    running: false,
-    deltaH: 0, // positiv = rechts höher, negativ = links höher (-65 bis +65 px)
-    solutesL: [],
-    solutesR: [],
-    watersL: [],
-    watersR: [],
-    time: 0
-  };
+    function initTab3() {
+      t3.currentShift = 0;
+      t3.solutesL = [];
+      t3.solutesR = [];
+      t3.waters = [];
 
-  function initTab3() {
-    t3State.deltaH = 0;
-    t3State.solutesL = [];
-    t3State.solutesR = [];
-    t3State.watersL = [];
-    t3State.watersR = [];
+      const countL = Math.round((t3.concLeft / 100) * 32);
+      const countR = Math.round((t3.concRight / 100) * 32);
 
-    const countL = t3State.leftConc * 3;
-    const countR = t3State.rightConc * 3;
-
-    for (let i = 0; i < countL; i++) {
-      t3State.solutesL.push({
-        x: 155 + Math.random() * 110,
-        y: 220 + Math.random() * 145,
-        vx: (Math.random() - 0.5) * 1.1,
-        vy: (Math.random() - 0.5) * 1.1
-      });
+      for (let i = 0; i < countL; i++) {
+        t3.solutesL.push({
+          rx: Math.random(),
+          ry: Math.random(),
+          vx: (Math.random() - 0.5) * 0.02,
+          vy: (Math.random() - 0.5) * 0.02
+        });
+      }
+      for (let i = 0; i < countR; i++) {
+        t3.solutesR.push({
+          rx: Math.random(),
+          ry: Math.random(),
+          vx: (Math.random() - 0.5) * 0.02,
+          vy: (Math.random() - 0.5) * 0.02
+        });
+      }
+      for (let i = 0; i < 70; i++) {
+        t3.waters.push({
+          side: i < 35 ? "L" : "R",
+          rx: Math.random(),
+          ry: Math.random(),
+          vx: (Math.random() - 0.5) * 0.03,
+          vy: (Math.random() - 0.5) * 0.03
+        });
+      }
+      updateTab3Stats();
     }
-    for (let i = 0; i < countR; i++) {
-      t3State.solutesR.push({
-        x: 455 + Math.random() * 110,
-        y: 220 + Math.random() * 145,
-        vx: (Math.random() - 0.5) * 1.1,
-        vy: (Math.random() - 0.5) * 1.1
-      });
-    }
 
-    for (let i = 0; i < 34; i++) {
-      t3State.watersL.push({
-        x: 150 + Math.random() * 120,
-        y: 215 + Math.random() * 155,
-        vx: (Math.random() - 0.5) * 2.2,
-        vy: (Math.random() - 0.5) * 2.2
-      });
-      t3State.watersR.push({
-        x: 450 + Math.random() * 120,
-        y: 215 + Math.random() * 155,
-        vx: (Math.random() - 0.5) * 2.2,
-        vy: (Math.random() - 0.5) * 2.2
-      });
-    }
-    updateTab3UI();
-  }
+    function updateTab3Stats() {
+      const lEl = document.getElementById("t3-left-label");
+      const rEl = document.getElementById("t3-right-label");
 
-  function updateTab3UI() {
-    const diffConc = t3State.rightConc - t3State.leftConc;
-    const targetDelta = diffConc * 8.5; // Gleichgewichtspegel
-    const remaining = targetDelta - t3State.deltaH;
-
-    const tonEl = document.getElementById("t3-tonicity");
-    const flowEl = document.getElementById("t3-flow");
-    const lvlEl = document.getElementById("t3-level-diff");
-    const bioEl = document.getElementById("t3-bio-text");
-
-    lvlEl.textContent = `${(Math.abs(t3State.deltaH) * 0.4).toFixed(1).replace(".", ",")} mm`;
-
-    if (diffConc === 0) {
-      tonEl.textContent = "Isotonisch (gleich)";
-      flowEl.textContent = "Kein Netto-Fluss";
-      bioEl.innerHTML = "<strong>Isotonischer Zustand:</strong> Auf beiden Seiten der selektiv permeablen Membran sind gleich viele gelöste Teilchen und gleich viele „freie“ Wassermoleküle vorhanden. Ein- und Ausstrom von Wasser heben sich gegenseitig auf.";
-    } else if (diffConc > 0) {
-      tonEl.textContent = "Rechts hypertonisch";
-      if (Math.abs(remaining) < 1.2) {
-        flowEl.textContent = "Gleichgewicht (Δp = π)";
-        bioEl.innerHTML = "<strong>Osmotisches Gleichgewicht erreicht:</strong> Der gestiegene Flüssigkeitsspiegel im rechten Schenkel erzeugt einen <em>hydrostatischen Gegendruck</em>, der dem osmotischen Einstrom genau entgegenwirkt. Es findet kein Netto-Wasserfluss mehr statt.";
+      if (t3.concLeft === t3.concRight) {
+        lEl.textContent = `Isotonisch (${t3.concLeft} %)`;
+        rEl.textContent = `Isotonisch (${t3.concRight} %)`;
+      } else if (t3.concLeft < t3.concRight) {
+        lEl.textContent = `Hypotonisch (${t3.concLeft} %)`;
+        rEl.textContent = `Hypertonisch (${t3.concRight} %)`;
       } else {
-        flowEl.textContent = "Links → Rechts";
-        bioEl.innerHTML = "<strong>Netto-Wasserstrom nach rechts:</strong> Rechts binden mehr gelöste Teilchen (rot) Wassermoleküle in <em>Hydrathüllen</em>. Dadurch ist links die Konzentration frei beweglicher Wassermoleküle höher – Wasser diffundiert netto durch die Membran nach rechts.";
+        lEl.textContent = `Hypertonisch (${t3.concLeft} %)`;
+        rEl.textContent = `Hypotonisch (${t3.concRight} %)`;
       }
-    } else {
-      tonEl.textContent = "Links hypertonisch";
-      if (Math.abs(remaining) < 1.2) {
-        flowEl.textContent = "Gleichgewicht (Δp = π)";
-        bioEl.innerHTML = "<strong>Osmotisches Gleichgewicht erreicht:</strong> Der gestiegene Flüssigkeitsspiegel im linken Schenkel erzeugt einen <em>hydrostatischen Gegendruck</em>, der den weiteren Netto-Einstrom stoppt.";
-      } else {
-        flowEl.textContent = "Rechts → Links";
-        bioEl.innerHTML = "<strong>Netto-Wasserstrom nach links:</strong> Links sind mehr Wassermoleküle in <em>Hydrathüllen</em> gebunden als rechts. Entlang des Konzentrationsgradienten freier Wassermoleküle strömt Wasser netto nach links.";
-      }
-    }
-  }
 
-  function stepTab3() {
-    const w = c3.width;
-    const h = c3.height;
-    t3State.time += 0.03;
-
-    const diffConc = t3State.rightConc - t3State.leftConc;
-    const targetDelta = diffConc * 8.5;
-
-    if (t3State.running) {
-      const diff = targetDelta - t3State.deltaH;
-      if (Math.abs(diff) > 0.1) {
-        t3State.deltaH += diff * 0.012;
-        updateTab3UI();
-      }
+      const diffCm = Math.abs(t3.currentShift * 8.0).toFixed(1).replace(".", ",");
+      document.getElementById("t3-diff-val").textContent = `${diffCm} cm`;
     }
 
-    const baseSurfY = 205;
-    const surfL = baseSurfY + t3State.deltaH;
-    const surfR = baseSurfY - t3State.deltaH;
-    const botY = 385;
+    function stepTab3() {
+      const w = c3.width;
+      const h = c3.height;
+      const targetShift = (t3.concRight - t3.concLeft) / 100; // -1.0 bis +1.0
 
-    // Teilchenbewegung innerhalb der Schenkel
-    function updateGroup(list, minX, maxX, minY, maxY, speed) {
-      for (const p of list) {
-        p.x += p.vx * speed;
-        p.y += p.vy * speed;
-        if (p.x < minX) { p.x = minX; p.vx = Math.abs(p.vx); }
-        if (p.x > maxX) { p.x = maxX; p.vx = -Math.abs(p.vx); }
-        if (p.y < minY) { p.y = minY; p.vy = Math.abs(p.vy); }
-        if (p.y > maxY) { p.y = maxY; p.vy = -Math.abs(p.vy); }
+      if (!t3.paused) {
+        const rate = 0.004 + (t3.temp / 45) * 0.012;
+        t3.currentShift += (targetShift - t3.currentShift) * rate;
+        updateTab3Stats();
+
+        const moveRel = (arr, mult) => {
+          for (const p of arr) {
+            p.rx += p.vx * mult;
+            p.ry += p.vy * mult;
+            if (p.rx < 0.06) { p.rx = 0.06; p.vx = Math.abs(p.vx); }
+            if (p.rx > 0.94) { p.rx = 0.94; p.vx = -Math.abs(p.vx); }
+            if (p.ry < 0.06) { p.ry = 0.06; p.vy = Math.abs(p.vy); }
+            if (p.ry > 0.94) { p.ry = 0.94; p.vy = -Math.abs(p.vy); }
+          }
+        };
+
+        const speedMult = 0.6 + (t3.temp / 45) * 1.6;
+        moveRel(t3.solutesL, speedMult);
+        moveRel(t3.solutesR, speedMult);
+        moveRel(t3.waters, speedMult * 1.2);
       }
-    }
 
-    updateGroup(t3State.solutesL, 155, 265, surfL + 16, botY - 16, 0.7);
-    updateGroup(t3State.solutesR, 455, 565, surfR + 16, botY - 16, 0.7);
-    updateGroup(t3State.watersL, 148, 272, surfL + 8, botY - 8, 1.0);
-    updateGroup(t3State.watersR, 448, 572, surfR + 8, botY - 8, 1.0);
+      // Zeichenfläche
+      ctx3.clearRect(0, 0, w, h);
 
-    // Render Canvas 3
-    ctx3.clearRect(0, 0, w, h);
+      // U-Rohr-Geometrie
+      const leftX = 160;
+      const rightX = 440;
+      const tubeW = 160;
+      const botY = 390;
+      const topTubeY = 55;
+      const baseWaterY = 215;
+      const maxDelta = 95;
 
-    // U-Rohr Geometrie:
-    // Linker Schenkel: x = 140..280, Rechter Schenkel: x = 440..580, Boden: y = 310..395
-    ctx3.fillStyle = "#e0f2fe";
-    // Linke Flüssigkeitssäule
-    ctx3.fillRect(140, surfL, 140, botY - surfL + 10);
-    // Rechte Flüssigkeitssäule
-    ctx3.fillRect(440, surfR, 140, botY - surfR + 10);
-    // Unteres Verbindungsstück
-    ctx3.fillRect(140, 310, 440, 85);
+      const waterTopL = baseWaterY + t3.currentShift * maxDelta;
+      const waterTopR = baseWaterY - t3.currentShift * maxDelta;
 
-    // Pegel-Markierung (Startlinie t=0)
-    ctx3.strokeStyle = "#94a3b8";
-    ctx3.lineWidth = 1.2;
-    ctx3.setLineDash([5, 5]);
-    ctx3.beginPath();
-    ctx3.moveTo(115, baseSurfY);
-    ctx3.lineTo(605, baseSurfY);
-    ctx3.stroke();
-    ctx3.setLineDash([]);
-    ctx3.fillStyle = "#64748b";
-    ctx3.font = "11px sans-serif";
-    ctx3.textAlign = "left";
-    ctx3.fillText("Startpegel", 588, baseSurfY - 4);
+      // Wasserfüllung linker & rechter Schenkel + unterer Bogen
+      ctx3.fillStyle = "#bae6fd";
+      ctx3.fillRect(leftX, waterTopL, tubeW, botY - waterTopL);
+      ctx3.fillRect(rightX, waterTopR, tubeW, botY - waterTopR);
+      ctx3.fillRect(leftX, 315, rightX + tubeW - leftX, botY - 315);
 
-    // Freie Wassermoleküle zeichnen
-    ctx3.fillStyle = "#0284c7";
-    for (const wp of [...t3State.watersL, ...t3State.watersR]) {
+      // Meniskus-Linien (Flüssigkeitsspiegel)
+      ctx3.strokeStyle = "#0284c7";
+      ctx3.lineWidth = 3;
       ctx3.beginPath();
-      ctx3.arc(wp.x, wp.y, 4, 0, Math.PI * 2);
-      ctx3.fill();
-    }
-
-    // Gelöste Teilchen MIT Hydrathülle zeichnen
-    for (const sp of [...t3State.solutesL, ...t3State.solutesR]) {
-      // Hydrathülle (4 gebundene Wassermoleküle im Kreis)
-      ctx3.beginPath();
-      ctx3.arc(sp.x, sp.y, 16, 0, Math.PI * 2);
-      ctx3.fillStyle = "rgba(14, 165, 233, 0.16)";
-      ctx3.fill();
-      ctx3.strokeStyle = "#38bdf8";
-      ctx3.lineWidth = 1;
+      ctx3.moveTo(leftX, waterTopL);
+      ctx3.lineTo(leftX + tubeW, waterTopL);
+      ctx3.moveTo(rightX, waterTopR);
+      ctx3.lineTo(rightX + tubeW, waterTopR);
       ctx3.stroke();
 
-      for (let a = 0; a < 4; a++) {
-        const ang = t3State.time + (a * Math.PI) / 2;
-        const hx = sp.x + Math.cos(ang) * 13;
-        const hy = sp.y + Math.sin(ang) * 13;
+      // Selektiv permeable Membran in der Mitte des unteren Verbindungsstücks
+      const memX = w / 2;
+      ctx3.fillStyle = "#0f4c5c";
+      ctx3.fillRect(memX - 4, 315, 8, botY - 315);
+
+      // Wassermoleküle zeichnen
+      for (const wp of t3.waters) {
+        const isL = wp.side === "L";
+        const bx = isL ? leftX + 10 : rightX + 10;
+        const bw = tubeW - 20;
+        const by = (isL ? waterTopL : waterTopR) + 10;
+        const bh = botY - by - 10;
+        const px = bx + wp.rx * bw;
+        const py = by + wp.ry * Math.max(bh, 20);
+
         ctx3.beginPath();
-        ctx3.arc(hx, hy, 3.2, 0, Math.PI * 2);
+        ctx3.arc(px, py, 3.6, 0, Math.PI * 2);
         ctx3.fillStyle = "#0284c7";
         ctx3.fill();
       }
 
-      // Zentrales gelöstes Teilchen (rot)
+      // Gelöste Teilchen (Rot) zeichnen
+      for (const sp of t3.solutesL) {
+        const by = waterTopL + 12;
+        const bh = Math.max(botY - by - 12, 20);
+        const px = leftX + 14 + sp.rx * (tubeW - 28);
+        const py = by + sp.ry * bh;
+        ctx3.beginPath();
+        ctx3.arc(px, py, 7.5, 0, Math.PI * 2);
+        ctx3.fillStyle = "#ef4444";
+        ctx3.fill();
+        ctx3.strokeStyle = "#991b1b";
+        ctx3.lineWidth = 1.5;
+        ctx3.stroke();
+      }
+
+      for (const sp of t3.solutesR) {
+        const by = waterTopR + 12;
+        const bh = Math.max(botY - by - 12, 20);
+        const px = rightX + 14 + sp.rx * (tubeW - 28);
+        const py = by + sp.ry * bh;
+        ctx3.beginPath();
+        ctx3.arc(px, py, 7.5, 0, Math.PI * 2);
+        ctx3.fillStyle = "#ef4444";
+        ctx3.fill();
+        ctx3.strokeStyle = "#991b1b";
+        ctx3.lineWidth = 1.5;
+        ctx3.stroke();
+      }
+
+      // Glaswände des U-Rohrs
+      ctx3.strokeStyle = "#334155";
+      ctx3.lineWidth = 4;
       ctx3.beginPath();
-      ctx3.arc(sp.x, sp.y, 8, 0, Math.PI * 2);
-      ctx3.fillStyle = "#ef4444";
-      ctx3.fill();
-      ctx3.strokeStyle = "#b91c1c";
-      ctx3.lineWidth = 1.4;
+      // Äußere Kontur
+      ctx3.moveTo(leftX, topTubeY);
+      ctx3.lineTo(leftX, botY);
+      ctx3.lineTo(rightX + tubeW, botY);
+      ctx3.lineTo(rightX + tubeW, topTubeY);
+      // Innere Kontur
+      ctx3.moveTo(leftX + tubeW, topTubeY);
+      ctx3.lineTo(leftX + tubeW, 315);
+      ctx3.lineTo(rightX, 315);
+      ctx3.lineTo(rightX, topTubeY);
       ctx3.stroke();
-    }
 
-    // Selektiv permeable Membran in der Bodenmitte (x = 360)
-    ctx3.strokeStyle = "#334155";
-    ctx3.lineWidth = 4;
-    ctx3.setLineDash([7, 5]);
-    ctx3.beginPath();
-    ctx3.moveTo(360, 310);
-    ctx3.lineTo(360, 395);
-    ctx3.stroke();
-    ctx3.setLineDash([]);
-
-    // Glaswände des U-Rohrs nachzeichnen
-    ctx3.strokeStyle = "#334155";
-    ctx3.lineWidth = 3.5;
-    ctx3.beginPath();
-    // Außenkontur
-    ctx3.moveTo(140, 80);
-    ctx3.lineTo(140, 395);
-    ctx3.lineTo(580, 395);
-    ctx3.lineTo(580, 80);
-    // Innenkontur
-    ctx3.moveTo(280, 80);
-    ctx3.lineTo(280, 310);
-    ctx3.lineTo(440, 310);
-    ctx3.lineTo(440, 80);
-    ctx3.stroke();
-
-    // Netto-Wasserfluss-Pfeil an der Membran
-    const remaining = targetDelta - t3State.deltaH;
-    if (Math.abs(remaining) > 1.2) {
-      if (remaining > 0) {
-        drawArrow(ctx3, 315, 352, 405, 352, "#0284c7", 5, 13);
-      } else {
-        drawArrow(ctx3, 405, 352, 315, 352, "#0284c7", 5, 13);
-      }
+      // Dynamische Beschriftungen & Osmose-Pfeil
       ctx3.fillStyle = "#0f4c5c";
-      ctx3.font = "bold 12px sans-serif";
+      ctx3.font = "bold 14px sans-serif";
       ctx3.textAlign = "center";
-      ctx3.fillText("Netto-H₂O-Fluss", 360, 336);
-    }
+      ctx3.fillText("Schenkel Links", leftX + tubeW / 2, 36);
+      ctx3.fillText("Schenkel Rechts", rightX + tubeW / 2, 36);
 
-    // Überschriften
-    ctx3.fillStyle = "#0f172a";
-    ctx3.font = "bold 14px sans-serif";
-    ctx3.textAlign = "center";
-    ctx3.fillText(`Links (${t3State.leftConc} %)`, 210, 62);
-    ctx3.fillText(`Rechts (${t3State.rightConc} %)`, 510, 62);
-    ctx3.font = "bold 12px sans-serif";
-    ctx3.fillStyle = "#334155";
-    ctx3.fillText("Selektiv permeable Membran", 360, 416);
-  }
+      ctx3.font = "bold 12px sans-serif";
+      ctx3.fillStyle = "#0f172a";
+      ctx3.fillText("Selektiv permeable Membran", memX, 415);
 
-  // Event Listeners Tab 3
-  document.getElementById("t3-left-slider").addEventListener("input", (e) => {
-    t3State.leftConc = parseInt(e.target.value, 10);
-    document.getElementById("t3-left-val").textContent = `${t3State.leftConc} %`;
-    initTab3();
-  });
+      const remDiff = targetShift - t3.currentShift;
+      if (Math.abs(remDiff) > 0.03) {
+        const dir = remDiff > 0 ? 1 : -1;
+        ctx3.strokeStyle = "#0369a1";
+        ctx3.fillStyle = "#0369a1";
+        ctx3.lineWidth = 3.5;
+        const ax1 = memX - dir * 45;
+        const ax2 = memX + dir * 45;
+        const ay = 352;
 
-  document.getElementById("t3-right-slider").addEventListener("input", (e) => {
-    t3State.rightConc = parseInt(e.target.value, 10);
-    document.getElementById("t3-right-val").textContent = `${t3State.rightConc} %`;
-    initTab3();
-  });
+        ctx3.beginPath();
+        ctx3.moveTo(ax1, ay);
+        ctx3.lineTo(ax2, ay);
+        ctx3.stroke();
 
-  document.getElementById("t3-play-btn").addEventListener("click", (e) => {
-    t3State.running = !t3State.running;
-    e.target.textContent = t3State.running ? "Pause" : "Start";
-  });
+        ctx3.beginPath();
+        ctx3.moveTo(ax2, ay);
+        ctx3.lineTo(ax2 - dir * 12, ay - 7);
+        ctx3.lineTo(ax2 - dir * 12, ay + 7);
+        ctx3.closePath();
+        ctx3.fill();
 
-  document.getElementById("t3-reset-btn").addEventListener("click", () => {
-    t3State.running = false;
-    document.getElementById("t3-play-btn").textContent = "Start";
-    initTab3();
-  });
-
-  // ==================== TAB 4: OSMOSE AN ZELLEN ====================
-  const c4 = document.getElementById("canvas4");
-  const ctx4 = c4.getContext("2d");
-
-  const t4State = {
-    cellType: "animal", // animal | plant
-    extConc: 0.9,       // 0.0 bis 3.0 % (0.9 % = isotonisch)
-    volume: 100,        // %
-    lysed: false,
-    time: 0,
-    extParticles: []
-  };
-
-  function initTab4Particles() {
-    t4State.extParticles = [];
-    const count = Math.round(t4State.extConc * 24);
-    for (let i = 0; i < count; i++) {
-      t4State.extParticles.push({
-        x: 20 + Math.random() * (c4.width - 40),
-        y: 20 + Math.random() * (c4.height - 40),
-        vx: (Math.random() - 0.5) * 1.4,
-        vy: (Math.random() - 0.5) * 1.4
-      });
-    }
-  }
-
-  function resetTab4Cell() {
-    t4State.volume = 100;
-    t4State.lysed = false;
-    initTab4Particles();
-    updateTab4UI();
-  }
-
-  function updateTab4UI() {
-    const volEl = document.getElementById("t4-vol");
-    const stateEl = document.getElementById("t4-state");
-    const turgorEl = document.getElementById("t4-turgor");
-    const bioEl = document.getElementById("t4-bio-text");
-
-    volEl.textContent = t4State.lysed ? "Zelllyse!" : `${Math.round(t4State.volume)} %`;
-
-    const c = t4State.extConc;
-    if (t4State.cellType === "animal") {
-      turgorEl.textContent = "Keiner (keine Zellwand)";
-      if (t4State.lysed) {
-        stateEl.textContent = "Lyse / Hämolyse (geplatzt)";
-        stateEl.style.color = "#dc2626";
-        bioEl.innerHTML = "<strong>Lyse (Hämolyse):</strong> Im hypotonischen Medium ist so viel Wasser osmotisch eingeströmt, dass die flexible Lipiddoppelschicht dem steigenden Innendruck nicht mehr standhalten konnte und zerrissen ist (keine Zellwand vorhanden).";
-      } else if (c < 0.85) {
-        stateEl.textContent = "Schwillt an (hypotonisch)";
-        stateEl.style.color = "#0284c7";
-        bioEl.innerHTML = "<strong>Hypotonische Außenlösung:</strong> Außen ist die Konzentration gelöster Teilchen niedriger als im Cytoplasma (0,9 %). Wasser strömt entlang des Konzentrationsgradienten netto durch <strong>Osmose</strong> in die Zelle – sie schwillt an.";
-      } else if (c > 0.95) {
-        stateEl.textContent = "Stechapfelform (geschrumpft)";
-        stateEl.style.color = "#d97706";
-        bioEl.innerHTML = "<strong>Hypertonische Außenlösung:</strong> Außen ist die Teilchenkonzentration höher als im Zellinneren. Wasser diffundiert netto aus dem Cytoplasma nach außen – die tierische Zelle verliert Volumen und schrumpft (<em>Stechapfelform</em>).";
+        ctx3.font = "bold 12px sans-serif";
+        ctx3.fillText("Netto-Wasserfluss (Osmose)", memX, 304);
       } else {
-        stateEl.textContent = "Isotonisch (normal)";
-        stateEl.style.color = "#059669";
-        bioEl.innerHTML = "<strong>Isotonisches Medium (0,9 %):</strong> Innen- und Außenkonzentration stimmen überein. Wassereinstrom und Wasserausstrom befinden sich im dynamischen Gleichgewicht.";
+        ctx3.fillStyle = "#059669";
+        ctx3.font = "bold 12px sans-serif";
+        ctx3.fillText("Osmotisches Gleichgewicht erreicht", memX, 304);
       }
-    } else {
-      // Pflanzenzelle
-      if (c < 0.85) {
-        stateEl.textContent = "Turgeszent (prall)";
-        stateEl.style.color = "#059669";
-        turgorEl.textContent = "Hoch (Zellwand stabilisiert)";
-        bioEl.innerHTML = "<strong>Hypotonisches Medium (Deplasmolyse / Turgor):</strong> Wasser strömt durch Osmose in die Zentralvakuole ein. Der Protoplast drückt von innen gegen die zugfeste <strong>Zellwand</strong> (<em>Turgor</em>). Der Gegendruck der Zellwand verhindert ein Platzen der Zelle!";
-      } else if (c > 0.95) {
-        stateEl.textContent = t4State.volume < 86 ? "Plasmolyse" : "Beginnende Plasmolyse";
-        stateEl.style.color = "#d97706";
-        turgorEl.textContent = "Abgesunken (0 bar)";
-        bioEl.innerHTML = "<strong>Hypertonisches Medium (Plasmolyse):</strong> Wasser strömt netto aus der Zentralvakuole in die konzentrierte Außenlösung aus. Der Protoplast schrumpft und die Zellmembran löst sich sichtbar von der starren Zellwand ab. (Durch Wechsel auf 0,0 % umkehrbar → <em>Deplasmolyse</em>.)";
+    }
+
+    // Event Listeners Tab 3
+    document.getElementById("t3-left").addEventListener("input", (e) => {
+      t3.concLeft = parseInt(e.target.value, 10);
+      document.getElementById("t3-left-val").textContent = `${t3.concLeft} %`;
+      initTab3();
+    });
+
+    document.getElementById("t3-right").addEventListener("input", (e) => {
+      t3.concRight = parseInt(e.target.value, 10);
+      document.getElementById("t3-right-val").textContent = `${t3.concRight} %`;
+      initTab3();
+    });
+
+    document.getElementById("t3-temp").addEventListener("input", (e) => {
+      t3.temp = parseInt(e.target.value, 10);
+      document.getElementById("t3-temp-val").textContent = `${t3.temp} °C`;
+    });
+
+    document.getElementById("t3-pause-btn").addEventListener("click", (e) => {
+      t3.paused = !t3.paused;
+      e.target.textContent = t3.paused ? "Fortsetzen" : "Pause";
+    });
+
+    document.getElementById("t3-reset-btn").addEventListener("click", initTab3);
+
+    /* ==========================================================================
+       TAB 4: OSMOSE AN ZELLEN (TIERISCHE ZELLE VS. ROTE ZWIEBELZELLE)
+       ========================================================================== */
+    const c4 = document.getElementById("canvas4");
+    const ctx4 = c4.getContext("2d");
+
+    const t4 = {
+      cellType: "animal", // "animal" | "plant"
+      extConc: 0.9,
+      temp: 20,
+      paused: false,
+      volume: 100, // in %
+      prevVolume: 100,
+      wasPlasmolyzed: false,
+      lysed: false,
+      arrowsPhase: 0,
+      waters: [],
+      extSolutes: [],
+      intSolutes: []
+    };
+
+    function getTab4Geometry() {
+      const w = c4.width;
+      const h = c4.height;
+      const cx = w / 2;
+      const cy = h / 2;
+
+      if (t4.cellType === "animal") {
+        const r = 92 * (t4.volume / 100);
+        return { cx, cy, r };
       } else {
-        stateEl.textContent = "Isotonisch (Grenzplasmolyse)";
-        stateEl.style.color = "#0f4c5c";
-        turgorEl.textContent = "Gering";
-        bioEl.innerHTML = "<strong>Isotonisches Medium (0,9 %):</strong> Die Zellmembran liegt der Zellwand gerade noch spannungsfrei an, ohne dass ein starker Wanddruck aufgebaut wird.";
-      }
-    }
-  }
-
-  function stepTab4() {
-    const w = c4.width;
-    const h = c4.height;
-    t4State.time += 0.04;
-
-    // Zielvolumen berechnen (0.9 % -> 100 %)
-    const diff = 0.9 - t4State.extConc; // positiv bei hypotonisch, negativ bei hypertonisch
-    let targetVol = 100 + diff * 58;
-    if (t4State.cellType === "plant") {
-      // Pflanzenzelle durch Zellwand nach oben auf ~114 % begrenzt
-      targetVol = Math.max(58, Math.min(114, 100 + diff * 36));
-    } else {
-      targetVol = Math.max(55, targetVol);
-    }
-
-    if (!t4State.lysed) {
-      t4State.volume += (targetVol - t4State.volume) * 0.035;
-      if (t4State.cellType === "animal" && t4State.volume >= 145) {
-        t4State.lysed = true;
-      }
-      if (Math.round(t4State.time * 25) % 6 === 0) {
-        updateTab4UI();
+        const wallW = 320;
+        const wallH = 220;
+        const scale = Math.min(t4.volume / 100, 1.0);
+        const protoW = (wallW - 14) * (0.48 + 0.52 * scale);
+        const protoH = (wallH - 14) * (0.48 + 0.52 * scale);
+        return {
+          cx,
+          cy,
+          wallW,
+          wallH,
+          protoW,
+          protoH,
+          protoHalfW: protoW / 2,
+          protoHalfH: protoH / 2
+        };
       }
     }
 
-    // Außenpartikel bewegen
-    for (const p of t4State.extParticles) {
-      p.x += p.vx;
-      p.y += p.vy;
-      if (p.x < 14) { p.x = 14; p.vx = Math.abs(p.vx); }
-      if (p.x > w - 14) { p.x = w - 14; p.vx = -Math.abs(p.vx); }
-      if (p.y < 14) { p.y = 14; p.vy = Math.abs(p.vy); }
-      if (p.y > h - 14) { p.y = h - 14; p.vy = -Math.abs(p.vy); }
+    function isInsideCell4(x, y, geo, margin) {
+      if (t4.cellType === "animal") {
+        return Math.hypot(x - geo.cx, y - geo.cy) < geo.r - margin;
+      } else {
+        return (
+          Math.abs(x - geo.cx) < geo.protoHalfW - margin &&
+          Math.abs(y - geo.cy) < geo.protoHalfH - margin
+        );
+      }
     }
 
-    // Render Canvas 4
-    ctx4.clearRect(0, 0, w, h);
-    ctx4.fillStyle = "#f0f9ff";
-    ctx4.fillRect(0, 0, w, h);
-
-    // Gelöste Teilchen im Außenraum zeichnen
-    for (const p of t4State.extParticles) {
-      ctx4.beginPath();
-      ctx4.arc(p.x, p.y, 4.5, 0, Math.PI * 2);
-      ctx4.fillStyle = "#f43f5e";
-      ctx4.fill();
-    }
-
-    const cx = w / 2;
-    const cy = h / 2;
-    const scale = Math.sqrt(t4State.volume / 100);
-
-    if (t4State.cellType === "animal") {
-      const baseR = 95;
-      const r = baseR * scale;
-
-      if (t4State.lysed) {
-        // Aufgerissene Membran-Fragmente (Lyse)
-        ctx4.strokeStyle = "#be123c";
-        ctx4.lineWidth = 5;
-        for (let i = 0; i < 6; i++) {
-          const a1 = (i * Math.PI) / 3 + 0.12;
-          const a2 = ((i + 1) * Math.PI) / 3 - 0.15;
-          const burstR = 122 + Math.sin(t4State.time * 2 + i) * 4;
-          ctx4.beginPath();
-          ctx4.arc(cx, cy, burstR, a1, a2);
-          ctx4.stroke();
+    function clampOutsideCell4(p, geo, pad) {
+      if (t4.lysed) return;
+      if (t4.cellType === "animal") {
+        const dx = p.x - geo.cx;
+        const dy = p.y - geo.cy;
+        const dist = Math.hypot(dx, dy);
+        const minD = geo.r + pad;
+        if (dist < minD) {
+          const ang = dist > 0.001 ? Math.atan2(dy, dx) : Math.random() * Math.PI * 2;
+          const nx = Math.cos(ang);
+          const ny = Math.sin(ang);
+          p.x = geo.cx + nx * (minD + 2);
+          p.y = geo.cy + ny * (minD + 2);
+          const dot = p.vx * nx + p.vy * ny;
+          if (dot < 0) {
+            p.vx -= 2 * dot * nx;
+            p.vy -= 2 * dot * ny;
+          }
         }
-        ctx4.fillStyle = "#be123c";
-        ctx4.font = "bold 18px sans-serif";
-        ctx4.textAlign = "center";
-        ctx4.fillText("Zellmembran zerrissen (Lyse)", cx, cy);
       } else {
-        // Intakte tierische Zelle (bei Schrumpfung gezackte Stechapfelform)
-        ctx4.fillStyle = "#fecdd3";
-        ctx4.strokeStyle = "#be123c";
-        ctx4.lineWidth = 4;
-        ctx4.beginPath();
-        const spikes = 18;
-        const shrinkFactor = t4State.volume < 92 ? (92 - t4State.volume) * 0.45 : 0;
-        for (let i = 0; i <= 180; i++) {
-          const ang = (i / 180) * Math.PI * 2;
-          const wave = shrinkFactor * Math.sin(ang * spikes);
-          const currR = r + wave;
-          const px = cx + Math.cos(ang) * currR;
-          const py = cy + Math.sin(ang) * currR;
-          if (i === 0) ctx4.moveTo(px, py);
-          else ctx4.lineTo(px, py);
+        // Pflanzenzelle: Äußere Teilchen dürfen durch die Zellwand bis zur Plasmamembran (Protoplast)
+        const limX = geo.protoHalfW + pad;
+        const limY = geo.protoHalfH + pad;
+        const dx = p.x - geo.cx;
+        const dy = p.y - geo.cy;
+        if (Math.abs(dx) < limX && Math.abs(dy) < limY) {
+          const penX = limX - Math.abs(dx);
+          const penY = limY - Math.abs(dy);
+          if (penX < penY) {
+            const sign = dx >= 0 ? 1 : -1;
+            p.x = geo.cx + sign * (limX + 2);
+            p.vx = sign * Math.abs(p.vx);
+          } else {
+            const sign = dy >= 0 ? 1 : -1;
+            p.y = geo.cy + sign * (limY + 2);
+            p.vy = sign * Math.abs(p.vy);
+          }
         }
-        ctx4.closePath();
-        ctx4.fill();
-        ctx4.stroke();
-
-        // Zellkern / Bikonkave Innenstruktur
-        ctx4.fillStyle = "rgba(225, 29, 72, 0.22)";
-        ctx4.beginPath();
-        ctx4.arc(cx, cy, r * 0.45, 0, Math.PI * 2);
-        ctx4.fill();
-      }
-    } else {
-      // PFLANZENZELLE
-      const wallW = 360;
-      const wallH = 230;
-      const wallX = cx - wallW / 2;
-      const wallY = cy - wallH / 2;
-
-      // Starre Zellwand außen
-      ctx4.fillStyle = "#dcfce7";
-      ctx4.strokeStyle = "#15803d";
-      ctx4.lineWidth = 9;
-      ctx4.beginPath();
-      ctx4.roundRect(wallX, wallY, wallW, wallH, 24);
-      ctx4.fill();
-      ctx4.stroke();
-
-      // Protoplast (schrumpft bei Plasmolyse nach innen, bleibt an Ecken/Plasmodesmen leicht haften)
-      const shrinkRatio = Math.max(0.55, Math.min(1.0, (t4State.volume - 20) / 80));
-      const protoW = (wallW - 14) * shrinkRatio;
-      const protoH = (wallH - 14) * shrinkRatio;
-
-      ctx4.fillStyle = "#bbf7d0";
-      ctx4.strokeStyle = "#0284c7";
-      ctx4.lineWidth = 3.5;
-
-      if (shrinkRatio < 0.96) {
-        // Konkave Plasmolyse-Form (Zellmembran zieht sich von Zellwand zurück)
-        const px1 = cx - protoW / 2;
-        const px2 = cx + protoW / 2;
-        const py1 = cy - protoH / 2;
-        const py2 = cy + protoH / 2;
-        const indent = (1 - shrinkRatio) * 32;
-
-        ctx4.beginPath();
-        ctx4.moveTo(px1, py1);
-        ctx4.quadraticCurveTo(cx, py1 + indent, px2, py1);
-        ctx4.quadraticCurveTo(px2 - indent, cy, px2, py2);
-        ctx4.quadraticCurveTo(cx, py2 - indent, px1, py2);
-        ctx4.quadraticCurveTo(px1 + indent, cy, px1, py1);
-        ctx4.closePath();
-        ctx4.fill();
-        ctx4.stroke();
-
-        // Hechtsche Fäden zu den Ecken
-        ctx4.strokeStyle = "#0284c7";
-        ctx4.lineWidth = 1.3;
-        ctx4.beginPath();
-        ctx4.moveTo(wallX + 8, wallY + 8); ctx4.lineTo(px1, py1);
-        ctx4.moveTo(wallX + wallW - 8, wallY + 8); ctx4.lineTo(px2, py1);
-        ctx4.moveTo(wallX + wallW - 8, wallY + wallH - 8); ctx4.lineTo(px2, py2);
-        ctx4.moveTo(wallX + 8, wallY + wallH - 8); ctx4.lineTo(px1, py2);
-        ctx4.stroke();
-      } else {
-        // Turgeszent: Protoplast liegt eng an der Zellwand an
-        ctx4.beginPath();
-        ctx4.roundRect(wallX + 6, wallY + 6, wallW - 12, wallH - 12, 18);
-        ctx4.fill();
-        ctx4.stroke();
-      }
-
-      // Zentralvakuole in der Mitte
-      const vacW = protoW * 0.72;
-      const vacH = protoH * 0.68;
-      ctx4.fillStyle = "#bae6fd";
-      ctx4.strokeStyle = "#0369a1";
-      ctx4.lineWidth = 2;
-      ctx4.beginPath();
-      ctx4.roundRect(cx - vacW / 2, cy - vacH / 2, vacW, vacH, 22);
-      ctx4.fill();
-      ctx4.stroke();
-
-      ctx4.fillStyle = "#0369a1";
-      ctx4.font = "bold 12px sans-serif";
-      ctx4.textAlign = "center";
-      ctx4.fillText("Zentralvakuole", cx, cy + 4);
-
-      // Chloroplasten im Cytoplasmasaum
-      const chloroOffsets = [
-        [-0.41, -0.34], [0.41, -0.34], [-0.41, 0.34], [0.41, 0.34], [0, -0.41], [0, 0.41]
-      ];
-      ctx4.fillStyle = "#16a34a";
-      for (const [ox, oy] of chloroOffsets) {
-        ctx4.beginPath();
-        ctx4.ellipse(cx + ox * protoW, cy + oy * protoH, 10, 6, 0, 0, Math.PI * 2);
-        ctx4.fill();
       }
     }
 
-    // Osmose-Pfeile (Ein- oder Ausstrom von Wasser)
-    if (!t4State.lysed) {
-      const flowDir = targetVol - t4State.volume;
-      if (Math.abs(flowDir) > 1.2) {
-        const inward = flowDir > 0;
-        const offset = t4State.cellType === "plant" ? 195 : 125;
-        if (inward) {
-          drawArrow(ctx4, cx - offset - 55, cy, cx - offset + 10, cy, "#0284c7", 5, 13);
-          drawArrow(ctx4, cx + offset + 55, cy, cx + offset - 10, cy, "#0284c7", 5, 13);
+    function clampInsideCell4(p, geo, pad) {
+      if (t4.lysed) return;
+      if (t4.cellType === "animal") {
+        const dx = p.x - geo.cx;
+        const dy = p.y - geo.cy;
+        const dist = Math.hypot(dx, dy);
+        const maxD = Math.max(geo.r - pad, 8);
+        if (dist > maxD) {
+          const ang = Math.atan2(dy, dx);
+          const nx = Math.cos(ang);
+          const ny = Math.sin(ang);
+          p.x = geo.cx + nx * Math.max(maxD - 2, 2);
+          p.y = geo.cy + ny * Math.max(maxD - 2, 2);
+          const dot = p.vx * nx + p.vy * ny;
+          if (dot > 0) {
+            p.vx -= 2 * dot * nx;
+            p.vy -= 2 * dot * ny;
+          }
+        }
+      } else {
+        const maxX = Math.max(geo.protoHalfW - pad, 10);
+        const maxY = Math.max(geo.protoHalfH - pad, 10);
+        const dx = p.x - geo.cx;
+        const dy = p.y - geo.cy;
+        if (Math.abs(dx) > maxX) {
+          const sign = dx >= 0 ? 1 : -1;
+          p.x = geo.cx + sign * (maxX - 2);
+          p.vx = -sign * Math.abs(p.vx);
+        }
+        if (Math.abs(dy) > maxY) {
+          const sign = dy >= 0 ? 1 : -1;
+          p.y = geo.cy + sign * (maxY - 2);
+          p.vy = -sign * Math.abs(p.vy);
+        }
+      }
+    }
+
+    function syncExtSolutes4() {
+      const targetCount = Math.round((t4.extConc / 3.5) * 75);
+      const geo = getTab4Geometry();
+      const w = c4.width;
+      const h = c4.height;
+
+      while (t4.extSolutes.length > targetCount) {
+        t4.extSolutes.pop();
+      }
+      while (t4.extSolutes.length < targetCount) {
+        let px = 20;
+        let py = 20;
+        for (let attempt = 0; attempt < 40; attempt++) {
+          px = 18 + Math.random() * (w - 36);
+          py = 18 + Math.random() * (h - 36);
+          if (t4.lysed || !isInsideCell4(px, py, geo, -10)) break;
+        }
+        const ang = Math.random() * Math.PI * 2;
+        const p = { x: px, y: py, vx: Math.cos(ang), vy: Math.sin(ang), r: 4.5 };
+        clampOutsideCell4(p, geo, p.r + 3);
+        t4.extSolutes.push(p);
+      }
+    }
+
+    function initParticlesTab4() {
+      t4.waters = [];
+      t4.extSolutes = [];
+      t4.intSolutes = [];
+
+      const w = c4.width;
+      const h = c4.height;
+      const geo = getTab4Geometry();
+
+      // Gleichmäßig verteilte Wassermoleküle (außen und innen)
+      for (let i = 0; i < 110; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        t4.waters.push({
+          x: 14 + Math.random() * (w - 28),
+          y: 14 + Math.random() * (h - 28),
+          vx: Math.cos(ang),
+          vy: Math.sin(ang),
+          r: 2.8
+        });
+      }
+
+      // Innere gelöste Teilchen (konstant 22 Teilchen für 0,9 % Innenkonzentration)
+      for (let i = 0; i < 22; i++) {
+        let px = geo.cx;
+        let py = geo.cy;
+        for (let attempt = 0; attempt < 40; attempt++) {
+          if (t4.cellType === "animal") {
+            const rad = Math.sqrt(Math.random()) * (geo.r - 12);
+            const theta = Math.random() * Math.PI * 2;
+            px = geo.cx + Math.cos(theta) * rad;
+            py = geo.cy + Math.sin(theta) * rad;
+          } else {
+            px = geo.cx + (Math.random() - 0.5) * (geo.protoW - 24);
+            py = geo.cy + (Math.random() - 0.5) * (geo.protoH - 24);
+          }
+          if (isInsideCell4(px, py, geo, 8)) break;
+        }
+        const ang = Math.random() * Math.PI * 2;
+        t4.intSolutes.push({
+          x: px,
+          y: py,
+          vx: Math.cos(ang),
+          vy: Math.sin(ang),
+          r: 4.5
+        });
+      }
+
+      syncExtSolutes4();
+    }
+
+    function setTab4Conc(val) {
+      t4.extConc = Math.round(val * 10) / 10;
+      document.getElementById("t4-conc").value = t4.extConc;
+      document.getElementById("t4-conc-val").textContent =
+        t4.extConc < 0.85
+          ? `${t4.extConc.toFixed(1).replace(".", ",")} % (hypotonisch)`
+          : t4.extConc > 0.95
+          ? `${t4.extConc.toFixed(1).replace(".", ",")} % (hypertonisch)`
+          : "0,9 % (isotonisch)";
+
+      document.getElementById("t4-preset-hypo").classList.toggle("active", t4.extConc === 0.0);
+      document.getElementById("t4-preset-iso").classList.toggle("active", t4.extConc === 0.9);
+      document.getElementById("t4-preset-hyper").classList.toggle("active", t4.extConc === 3.0);
+
+      syncExtSolutes4();
+    }
+
+    function resetTab4() {
+      t4.lysed = false;
+      t4.volume = 100;
+      t4.prevVolume = 100;
+      t4.wasPlasmolyzed = false;
+      setTab4Conc(0.9);
+      initParticlesTab4();
+      updateTab4Text();
+    }
+
+    function updateTab4Text() {
+      const envEl = document.getElementById("t4-env-label");
+      const volEl = document.getElementById("t4-vol-val");
+      const stateEl = document.getElementById("t4-state-val");
+      const expEl = document.getElementById("t4-explanation");
+
+      volEl.textContent = t4.lysed ? "Geplatzt!" : `${Math.round(t4.volume)} %`;
+
+      if (t4.extConc < 0.85) {
+        envEl.textContent = `Hypotonisch (${t4.extConc.toFixed(1).replace(".", ",")} %)`;
+        if (t4.cellType === "animal") {
+          if (t4.lysed) {
+            stateEl.textContent = "Lyse / Hämolyse";
+            stateEl.style.color = "#dc2626";
+            expEl.innerHTML =
+              "<strong>Lyse (Hämolyse):</strong> Im <strong>hypotonischen</strong> Außenmedium liegt eine höhere Konzentration freier Wassermoleküle vor als im Zellinneren. Entlang dieses <strong>Konzentrationsgradienten</strong> strömte so viel Wasser durch <strong>Osmose</strong> ein, dass die flexible Zellmembran ohne Zellwand dem steigenden Innendruck nicht mehr standhalten konnte und zerriss.";
+          } else {
+            stateEl.textContent = "Schwillt stark an";
+            stateEl.style.color = "#d97706";
+            expEl.innerHTML =
+              "<strong>Wassereinstrom (hypotonisch):</strong> Da die Teilchenkonzentration außen geringer ist als innen (0,9 %), strömt Wasser entlang des <strong>Konzentrationsgradienten</strong> durch <strong>Osmose</strong> in die tierische Zelle ein. Das Zellvolumen nimmt stark zu.";
+          }
         } else {
-          drawArrow(ctx4, cx - offset + 10, cy, cx - offset - 55, cy, "#0284c7", 5, 13);
-          drawArrow(ctx4, cx + offset - 10, cy, cx + offset + 55, cy, "#0284c7", 5, 13);
+          if (t4.wasPlasmolyzed && t4.volume < 99.5) {
+            stateEl.textContent = "Deplasmolyse läuft...";
+            stateEl.style.color = "#0284c7";
+            expEl.innerHTML =
+              "<strong>Deplasmolyse (Pflanzenzelle):</strong> Nach der Rückführung in ein <strong>hypotonisches</strong> Medium strömt Wasser entlang des Konzentrationsgradienten wieder in die Zentralvakuole ein. Der Protoplast dehnt sich aus und legt sich erneut an die Zellwand an.";
+          } else {
+            t4.wasPlasmolyzed = false;
+            stateEl.textContent = "Voller Turgor (Zelldruck)";
+            stateEl.style.color = "#059669";
+            expEl.innerHTML =
+              "<strong>Turgor (Zelldruck):</strong> Im <strong>hypotonischen</strong> Medium strömt Wasser durch <strong>Osmose</strong> in die rot gefärbte Zentralvakuole ein. Der Protoplast presst gegen die zugfeste <strong>Zellwand</strong> (<strong>Turgor</strong>). Der Wanddruck verhindert ein Platzen der Zelle.";
+          }
         }
-        ctx4.fillStyle = "#0f4c5c";
+      } else if (t4.extConc > 0.95) {
+        envEl.textContent = `Hypertonisch (${t4.extConc.toFixed(1).replace(".", ",")} %)`;
+        if (t4.cellType === "animal") {
+          stateEl.textContent = t4.lysed ? "Lyse (irreversibel)" : "Schrumpfung (Stechapfelform)";
+          stateEl.style.color = t4.lysed ? "#dc2626" : "#0284c7";
+          if (!t4.lysed) {
+            expEl.innerHTML =
+              "<strong>Wasserverlust (hypertonisch):</strong> Im <strong>hypertonischen</strong> Außenmedium ist die Konzentration gelöster Teilchen höher (und die Konzentration freier Wassermoleküle niedriger) als im Zellinneren. Wasser strömt entlang des <strong>Konzentrationsgradienten</strong> durch <strong>Osmose</strong> aus der Zelle aus – der Erythrozyt schrumpft zur <strong>Stechapfelform</strong>.";
+          }
+        } else {
+          if (t4.volume < 90) t4.wasPlasmolyzed = true;
+          stateEl.textContent = "Plasmolyse";
+          stateEl.style.color = "#0284c7";
+          expEl.innerHTML =
+            "<strong>Plasmolyse (Pflanzenzelle):</strong> In der <strong>hypertonischen</strong> Lösung strömt Wasser entlang des <strong>Konzentrationsgradienten</strong> durch <strong>Osmose</strong> aus der Zentralvakuole nach außen. Die Vakuole schrumpft, die Zellmembran löst sich von der starren Zellwand ab und äußere Lösung dringt in den Spalt ein.";
+        }
+      } else {
+        envEl.textContent = "Isotonisch (0,9 %)";
+        stateEl.textContent = t4.lysed ? "Lyse (irreversibel)" : "Normalform (Gleichgewicht)";
+        stateEl.style.color = t4.lysed ? "#dc2626" : "#059669";
+        if (!t4.lysed) {
+          expEl.innerHTML =
+            "<strong>Isotonisches Gleichgewicht (0,9 %):</strong> Außen- und Innenkonzentration sind gleich groß. Es besteht kein Netto-Konzentrationsgradient für Wasser; Ein- und Ausstrom halten sich im dynamischen Gleichgewicht.";
+        }
+      }
+    }
+
+    function stepTab4() {
+      const w = c4.width;
+      const h = c4.height;
+      const cx = w / 2;
+      const cy = h / 2;
+
+      // Zielvolumen berechnen
+      let targetVol = 100;
+      if (t4.cellType === "animal") {
+        if (t4.extConc < 0.9) {
+          targetVol = 100 + ((0.9 - t4.extConc) / 0.9) * 52; // ab > 143 % Lyse
+        } else {
+          targetVol = 100 - ((t4.extConc - 0.9) / 2.6) * 38;
+        }
+      } else {
+        if (t4.extConc < 0.9) {
+          targetVol = 100 + ((0.9 - t4.extConc) / 0.9) * 12;
+        } else {
+          targetVol = 100 - ((t4.extConc - 0.9) / 2.6) * 44;
+        }
+      }
+
+      if (!t4.paused) {
+        t4.arrowsPhase += 0.06;
+        const rate = 0.025 + (t4.temp / 45) * 0.04;
+        if (!t4.lysed) {
+          t4.prevVolume = t4.volume;
+          t4.volume += (targetVol - t4.volume) * rate;
+          if (t4.cellType === "animal" && t4.volume >= 143) {
+            t4.lysed = true;
+          }
+        }
+
+        const geo = getTab4Geometry();
+        const speed = 0.8 + (t4.temp / 45) * 2.2;
+
+        // 1. Wassermoleküle (Brownsche Bewegung + osmotischer Membrandurchtritt)
+        for (const wp of t4.waters) {
+          const jitter = (Math.random() - 0.5) * 0.35;
+          const ang = Math.atan2(wp.vy, wp.vx) + jitter;
+          wp.vx = Math.cos(ang);
+          wp.vy = Math.sin(ang);
+
+          const wasIn = isInsideCell4(wp.x, wp.y, geo, 0);
+          let nx = wp.x + wp.vx * speed * 1.15;
+          let ny = wp.y + wp.vy * speed * 1.15;
+
+          if (nx < wp.r + 6) { nx = wp.r + 6; wp.vx = Math.abs(wp.vx); }
+          if (nx > w - wp.r - 6) { nx = w - wp.r - 6; wp.vx = -Math.abs(wp.vx); }
+          if (ny < wp.r + 6) { ny = wp.r + 6; wp.vy = Math.abs(wp.vy); }
+          if (ny > h - wp.r - 6) { ny = h - wp.r - 6; wp.vy = -Math.abs(wp.vy); }
+
+          if (!t4.lysed) {
+            const nowIn = isInsideCell4(nx, ny, geo, 0);
+            if (!wasIn && nowIn && t4.extConc > 0.9) {
+              // In hypertonischer Lösung wird ein Teil der einströmenden Wassermoleküle durch Hydrathüllen zurückgehalten
+              const blockProb = Math.min(((t4.extConc - 0.9) / 2.6) * 0.82, 0.82);
+              if (Math.random() < blockProb) {
+                nx = wp.x;
+                ny = wp.y;
+                wp.vx = -wp.vx;
+                wp.vy = -wp.vy;
+              }
+            } else if (wasIn && !nowIn && t4.extConc < 0.9) {
+              // In hypotonischer Lösung bleibt Wasser bevorzugt in der osmotisch aktiven Zelle
+              const blockProb = Math.min(((0.9 - t4.extConc) / 0.9) * 0.82, 0.82);
+              if (Math.random() < blockProb) {
+                nx = wp.x;
+                ny = wp.y;
+                wp.vx = -wp.vx;
+                wp.vy = -wp.vy;
+              }
+            }
+          }
+
+          wp.x = nx;
+          wp.y = ny;
+        }
+
+        // 2. Äußere gelöste Teilchen (Brownsche Bewegung, prallen an Plasmamembran ab)
+        for (const sp of t4.extSolutes) {
+          const jitter = (Math.random() - 0.5) * 0.3;
+          const ang = Math.atan2(sp.vy, sp.vx) + jitter;
+          sp.vx = Math.cos(ang);
+          sp.vy = Math.sin(ang);
+
+          sp.x += sp.vx * speed * 0.85;
+          sp.y += sp.vy * speed * 0.85;
+
+          if (sp.x < sp.r + 8) { sp.x = sp.r + 8; sp.vx = Math.abs(sp.vx); }
+          if (sp.x > w - sp.r - 8) { sp.x = w - sp.r - 8; sp.vx = -Math.abs(sp.vx); }
+          if (sp.y < sp.r + 8) { sp.y = sp.r + 8; sp.vy = Math.abs(sp.vy); }
+          if (sp.y > h - sp.r - 8) { sp.y = h - sp.r - 8; sp.vy = -Math.abs(sp.vy); }
+
+          clampOutsideCell4(sp, geo, sp.r + 2);
+        }
+
+        // 3. Innere gelöste Teilchen (Brownsche Bewegung, bleiben im Zellinneren bis zur Lyse)
+        for (const ip of t4.intSolutes) {
+          const jitter = (Math.random() - 0.5) * 0.3;
+          const ang = Math.atan2(ip.vy, ip.vx) + jitter;
+          ip.vx = Math.cos(ang);
+          ip.vy = Math.sin(ang);
+
+          ip.x += ip.vx * speed * 0.85;
+          ip.y += ip.vy * speed * 0.85;
+
+          if (ip.x < ip.r + 8) { ip.x = ip.r + 8; ip.vx = Math.abs(ip.vx); }
+          if (ip.x > w - ip.r - 8) { ip.x = w - ip.r - 8; ip.vx = -Math.abs(ip.vx); }
+          if (ip.y < ip.r + 8) { ip.y = ip.r + 8; ip.vy = Math.abs(ip.vy); }
+          if (ip.y > h - ip.r - 8) { ip.y = h - ip.r - 8; ip.vy = -Math.abs(ip.vy); }
+
+          clampInsideCell4(ip, geo, ip.r + 3);
+        }
+      }
+
+      updateTab4Text();
+
+      // Zeichenfläche
+      ctx4.clearRect(0, 0, w, h);
+
+      // Hintergrund (Außenlösung)
+      const tint = Math.min(t4.extConc / 3.5, 1);
+      ctx4.fillStyle = `rgba(186, 230, 253, ${0.32 + tint * 0.5})`;
+      ctx4.fillRect(0, 0, w, h);
+
+      const geo = getTab4Geometry();
+
+      // Zelle zeichnen (Hintergrundfläche der Zelle)
+      if (t4.cellType === "animal") {
+        if (t4.lysed) {
+          ctx4.strokeStyle = "#dc2626";
+          ctx4.lineWidth = 4;
+          for (let k = 0; k < 8; k++) {
+            const a1 = (k * Math.PI) / 4 + 0.1;
+            const a2 = a1 + 0.45;
+            ctx4.beginPath();
+            ctx4.arc(cx, cy, 134, a1, a2);
+            ctx4.stroke();
+          }
+          ctx4.fillStyle = "#991b1b";
+          ctx4.font = "bold 17px sans-serif";
+          ctx4.textAlign = "center";
+          ctx4.fillText("LYSE (Zellmembran geplatzt)", cx, 32);
+        } else {
+          ctx4.beginPath();
+          const spikes = t4.volume < 92 ? 16 : 0;
+          const amp = spikes > 0 ? ((92 - t4.volume) / 30) * 11 : 0;
+          const steps = 96;
+
+          for (let i = 0; i <= steps; i++) {
+            const theta = (i / steps) * Math.PI * 2;
+            const rMod = spikes > 0 ? geo.r + Math.sin(theta * spikes) * amp : geo.r;
+            const x = cx + Math.cos(theta) * rMod;
+            const y = cy + Math.sin(theta) * rMod;
+            if (i === 0) ctx4.moveTo(x, y);
+            else ctx4.lineTo(x, y);
+          }
+          ctx4.closePath();
+          ctx4.fillStyle = "rgba(252, 165, 165, 0.78)";
+          ctx4.fill();
+          ctx4.strokeStyle = "#dc2626";
+          ctx4.lineWidth = 3.5;
+          ctx4.stroke();
+
+          if (t4.volume >= 92 && t4.volume <= 108) {
+            ctx4.beginPath();
+            ctx4.arc(cx, cy, geo.r * 0.45, 0, Math.PI * 2);
+            ctx4.fillStyle = "rgba(220, 38, 38, 0.14)";
+            ctx4.fill();
+          }
+        }
+      } else {
+        // PFLANZENZELLE (Rote Küchenzwiebel)
+        // 1. Zugfeste Zellwand (vollpermeabel für Wasser und gelöste Teilchen)
+        ctx4.fillStyle = "rgba(220, 252, 231, 0.55)";
+        ctx4.strokeStyle = "#15803d";
+        ctx4.lineWidth = 7;
+        ctx4.beginPath();
+        ctx4.roundRect(cx - geo.wallW / 2, cy - geo.wallH / 2, geo.wallW, geo.wallH, 26);
+        ctx4.fill();
+        ctx4.stroke();
+
+        // 2. Protoplast (Plasmamembran + Cytoplasmasaum)
+        ctx4.fillStyle = "rgba(254, 249, 195, 0.85)";
+        ctx4.strokeStyle = "#ca8a04";
+        ctx4.lineWidth = 3;
+        ctx4.beginPath();
+        ctx4.roundRect(cx - geo.protoHalfW, cy - geo.protoHalfH, geo.protoW, geo.protoH, 22);
+        ctx4.fill();
+        ctx4.stroke();
+
+        // 3. Rotviolette Zentralvakuole
+        const vacW = geo.protoW * 0.74;
+        const vacH = geo.protoH * 0.7;
+        ctx4.fillStyle = "rgba(251, 113, 133, 0.72)";
+        ctx4.strokeStyle = "#be123c";
+        ctx4.lineWidth = 2.2;
+        ctx4.beginPath();
+        ctx4.roundRect(cx - vacW / 2, cy - vacH / 2, vacW, vacH, 18);
+        ctx4.fill();
+        ctx4.stroke();
+
+        ctx4.fillStyle = "#14532d";
         ctx4.font = "bold 12px sans-serif";
         ctx4.textAlign = "center";
-        ctx4.fillText(inward ? "Netto-H₂O-Einstrom" : "Netto-H₂O-Ausstrom", cx, 28);
+        ctx4.fillText("Zugfeste Zellwand (vollpermeabel)", cx, cy - geo.wallH / 2 - 10);
+      }
+
+      // Teilchen über die Zellflächen zeichnen, damit sie innen wie außen klar sichtbar sind
+      // 1. Wassermoleküle
+      ctx4.fillStyle = "rgba(2, 132, 199, 0.72)";
+      for (const wp of t4.waters) {
+        ctx4.beginPath();
+        ctx4.arc(wp.x, wp.y, wp.r, 0, Math.PI * 2);
+        ctx4.fill();
+      }
+
+      // 2. Äußere gelöste Teilchen (Orange)
+      for (const sp of t4.extSolutes) {
+        ctx4.beginPath();
+        ctx4.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+        ctx4.fillStyle = "#f97316";
+        ctx4.fill();
+        ctx4.strokeStyle = "#9a3412";
+        ctx4.lineWidth = 1.2;
+        ctx4.stroke();
+      }
+
+      // 3. Innere gelöste Teilchen (Dunkelrot/Violett)
+      for (const ip of t4.intSolutes) {
+        ctx4.beginPath();
+        ctx4.arc(ip.x, ip.y, ip.r, 0, Math.PI * 2);
+        ctx4.fillStyle = "#7c3aed";
+        ctx4.fill();
+        ctx4.strokeStyle = "#4c1d95";
+        ctx4.lineWidth = 1.2;
+        ctx4.stroke();
+      }
+
+      // Dezentes Zell-Label
+      if (!t4.lysed) {
+        ctx4.font = "bold 12px sans-serif";
+        ctx4.textAlign = "center";
+        if (t4.cellType === "animal") {
+          ctx4.fillStyle = "#7f1d1d";
+          ctx4.fillText("Zellinneres (0,9 %)", cx, cy + geo.r + 18);
+        } else {
+          ctx4.fillStyle = "#881337";
+          ctx4.fillText("Zentralvakuole (0,9 %)", cx, cy + geo.wallH / 2 + 18);
+        }
+      }
+
+      // Animierte Osmose-Richtungspfeile
+      if (!t4.lysed && Math.abs(t4.extConc - 0.9) > 0.05) {
+        const inward = t4.extConc < 0.9;
+        const pulse = Math.sin(t4.arrowsPhase) * 8;
+        ctx4.strokeStyle = "#0369a1";
+        ctx4.fillStyle = "#0369a1";
+        ctx4.lineWidth = 3;
+
+        const dirs = [
+          [1, 0], [-1, 0], [0, 1], [0, -1],
+          [0.7, 0.7], [-0.7, 0.7], [0.7, -0.7], [-0.7, -0.7]
+        ];
+
+        for (const [dx, dy] of dirs) {
+          const rOuter = 198 - (inward ? pulse : -pulse);
+          const rInner = 156 - (inward ? pulse : -pulse);
+          const x1 = cx + dx * (inward ? rOuter : rInner);
+          const y1 = cy + dy * (inward ? rOuter : rInner);
+          const x2 = cx + dx * (inward ? rInner : rOuter);
+          const y2 = cy + dy * (inward ? rInner : rOuter);
+
+          ctx4.beginPath();
+          ctx4.moveTo(x1, y1);
+          ctx4.lineTo(x2, y2);
+          ctx4.stroke();
+
+          const ang = Math.atan2(y2 - y1, x2 - x1);
+          ctx4.beginPath();
+          ctx4.moveTo(x2, y2);
+          ctx4.lineTo(x2 - Math.cos(ang - 0.45) * 10, y2 - Math.sin(ang - 0.45) * 10);
+          ctx4.lineTo(x2 - Math.cos(ang + 0.45) * 10, y2 - Math.sin(ang + 0.45) * 10);
+          ctx4.closePath();
+          ctx4.fill();
+        }
       }
     }
-  }
 
-  function setTab4Conc(val) {
-    t4State.extConc = Math.round(val * 10) / 10;
-    const slider = document.getElementById("t4-conc-slider");
-    slider.value = t4State.extConc.toFixed(1);
+    // Event Listeners Tab 4
+    document.getElementById("t4-cell-animal").addEventListener("click", () => {
+      t4.cellType = "animal";
+      document.getElementById("t4-cell-animal").classList.add("active");
+      document.getElementById("t4-cell-plant").classList.remove("active");
+      document.getElementById("t4-legend").innerHTML =
+        '<span class="legend-item"><span class="legend-dot" style="background:#dc2626;"></span> Tierische Zelle (Erythrozyt, innen 0,9 %)</span>' +
+        '<span class="legend-item"><span class="legend-dot" style="background:#0284c7;"></span> Wassermoleküle (H₂O)</span>' +
+        '<span class="legend-item"><span class="legend-dot" style="background:#f97316;"></span> Gelöste Teilchen (Salz / Zucker)</span>';
+      resetTab4();
+    });
 
-    let label = "isotonisch";
-    if (t4State.extConc < 0.85) label = "hypotonisch";
-    else if (t4State.extConc > 0.95) label = "hypertonisch";
+    document.getElementById("t4-cell-plant").addEventListener("click", () => {
+      t4.cellType = "plant";
+      document.getElementById("t4-cell-plant").classList.add("active");
+      document.getElementById("t4-cell-animal").classList.remove("active");
+      document.getElementById("t4-legend").innerHTML =
+        '<span class="legend-item"><span class="legend-dot" style="background:#15803d; border-radius:2px;"></span> Zellwand</span>' +
+        '<span class="legend-item"><span class="legend-dot" style="background:#fb7185;"></span> Rote Zentralvakuole</span>' +
+        '<span class="legend-item"><span class="legend-dot" style="background:#0284c7;"></span> Wassermoleküle (H₂O)</span>' +
+        '<span class="legend-item"><span class="legend-dot" style="background:#f97316;"></span> Gelöste Teilchen</span>';
+      resetTab4();
+    });
 
-    document.getElementById("t4-conc-val").textContent = `${t4State.extConc.toFixed(1).replace(".", ",")} % (${label})`;
-    document.getElementById("t4-preset-hypo").classList.toggle("active", t4State.extConc === 0.0);
-    document.getElementById("t4-preset-iso").classList.toggle("active", t4State.extConc === 0.9);
-    document.getElementById("t4-preset-hyper").classList.toggle("active", t4State.extConc === 2.5);
+    document.getElementById("t4-conc").addEventListener("input", (e) => {
+      setTab4Conc(parseFloat(e.target.value));
+    });
 
-    initTab4Particles();
-    updateTab4UI();
-  }
+    document.getElementById("t4-temp").addEventListener("input", (e) => {
+      t4.temp = parseInt(e.target.value, 10);
+      document.getElementById("t4-temp-val").textContent = `${t4.temp} °C`;
+    });
 
-  document.getElementById("t4-type-animal").addEventListener("click", (e) => {
-    t4State.cellType = "animal";
-    e.target.classList.add("active");
-    document.getElementById("t4-type-plant").classList.remove("active");
-    resetTab4Cell();
-  });
+    document.getElementById("t4-pause-btn").addEventListener("click", (e) => {
+      t4.paused = !t4.paused;
+      e.target.textContent = t4.paused ? "Fortsetzen" : "Pause";
+    });
 
-  document.getElementById("t4-type-plant").addEventListener("click", (e) => {
-    t4State.cellType = "plant";
-    e.target.classList.add("active");
-    document.getElementById("t4-type-animal").classList.remove("active");
-    resetTab4Cell();
-  });
+    document.getElementById("t4-preset-hypo").addEventListener("click", () => setTab4Conc(0.0));
+    document.getElementById("t4-preset-iso").addEventListener("click", () => setTab4Conc(0.9));
+    document.getElementById("t4-preset-hyper").addEventListener("click", () => setTab4Conc(3.0));
+    document.getElementById("t4-reset-btn").addEventListener("click", resetTab4);
 
-  document.getElementById("t4-conc-slider").addEventListener("input", (e) => {
-    setTab4Conc(parseFloat(e.target.value));
-  });
+    /* ==========================================================================
+       HAUPT-ANIMATIONSSCHLEIFE
+       ========================================================================== */
+    function mainLoop() {
+      if (activeTab === "tab1") stepTab1();
+      else if (activeTab === "tab2") stepTab2();
+      else if (activeTab === "tab3") stepTab3();
+      else if (activeTab === "tab4") stepTab4();
+      requestAnimationFrame(mainLoop);
+    }
 
-  document.getElementById("t4-preset-hypo").addEventListener("click", () => setTab4Conc(0.0));
-  document.getElementById("t4-preset-iso").addEventListener("click", () => setTab4Conc(0.9));
-  document.getElementById("t4-preset-hyper").addEventListener("click", () => setTab4Conc(2.5));
-  document.getElementById("t4-reset-btn").addEventListener("click", resetTab4Cell);
-
-  // ==================== MAIN ANIMATION LOOP ====================
-  function animate() {
-    if (activeTab === "tab1") stepTab1();
-    else if (activeTab === "tab2") stepTab2();
-    else if (activeTab === "tab3") stepTab3();
-    else if (activeTab === "tab4") stepTab4();
-    requestAnimationFrame(animate);
-  }
-
-  window.onload = function() {
-    initTab1();
-    initTab2();
-    initTab3();
-    resetTab4Cell();
-    animate();
-  };
-})();
-</script>
+    window.onload = function () {
+      initTab1();
+      initTab2();
+      initTab3();
+      resetTab4();
+      requestAnimationFrame(mainLoop);
+    };
+  </script>
 </body>
 </html>
